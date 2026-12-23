@@ -1904,6 +1904,161 @@
 
   <script>
     const STORAGE_KEY = "mylife_app_data_v1";
+    const IDB_NAME = "mylife_media_db_v1";
+    const IDB_STORE = "blobs";
+    const TARGET_QUOTA_BYTES = 1024 * 1024 * 1024; // 1GB目安
+    const mediaCache = new Map();
+    let idbPromise = null;
+
+    function openMediaDb() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+      return idbPromise;
+    }
+
+    async function putMediaBlob(id, dataUrl) {
+      if (!id || !dataUrl) return;
+      mediaCache.set(id, dataUrl);
+      const db = await openMediaDb();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put({ id, dataUrl, bytes: estimateImageSizeBytes(dataUrl) });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    async function getMediaBlob(id) {
+      if (!id) return "";
+      if (mediaCache.has(id)) return mediaCache.get(id);
+      const db = await openMediaDb();
+      if (!db) return "";
+      return await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(id);
+          req.onsuccess = () => {
+            const val = req.result ? (req.result.dataUrl || "") : "";
+            if (val) mediaCache.set(id, val);
+            resolve(val);
+          };
+          req.onerror = () => resolve("");
+        } catch (e) {
+          resolve("");
+        }
+      });
+    }
+
+    async function deleteMediaBlob(id) {
+      if (!id) return;
+      mediaCache.delete(id);
+      const db = await openMediaDb();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    async function getIndexedDbStats() {
+      const db = await openMediaDb();
+      if (!db) {
+        let sum = 0;
+        mediaCache.forEach(v => { sum += estimateImageSizeBytes(v); });
+        return { totalBytes: sum, albumBytes: 0, pdfBytes: 0 };
+      }
+      return await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => {
+            const rows = Array.isArray(req.result) ? req.result : [];
+            const albumIds = new Set((appData.albums || []).map(a => a.mediaId).filter(Boolean));
+            const pdfIds = new Set(((appData.creation && appData.creation.docs) || []).map(d => d.pdfMediaId).filter(Boolean));
+            let totalBytes = 0;
+            let albumBytes = 0;
+            let pdfBytes = 0;
+            rows.forEach(r => {
+              const b = Number(r.bytes || estimateImageSizeBytes(r.dataUrl) || 0);
+              totalBytes += b;
+              if (albumIds.has(r.id)) albumBytes += b;
+              if (pdfIds.has(r.id)) pdfBytes += b;
+            });
+            resolve({ totalBytes, albumBytes, pdfBytes });
+          };
+          req.onerror = () => resolve({ totalBytes: 0, albumBytes: 0, pdfBytes: 0 });
+        } catch (e) {
+          resolve({ totalBytes: 0, albumBytes: 0, pdfBytes: 0 });
+        }
+      });
+    }
+
+    function buildSlimDataForStorage(data) {
+      const clone = JSON.parse(JSON.stringify(data || {}));
+      if (Array.isArray(clone.albums)) {
+        clone.albums = clone.albums.map(a => {
+          if (a && a.image && String(a.image).startsWith("data:")) {
+            const mediaId = a.mediaId || uid("media_a");
+            putMediaBlob(mediaId, a.image);
+            const copy = { ...a, mediaId, imageBytes: estimateImageSizeBytes(a.image) };
+            delete copy.image;
+            return copy;
+          }
+          return a;
+        });
+      }
+      if (clone.creation && Array.isArray(clone.creation.docs)) {
+        clone.creation.docs = clone.creation.docs.map(d => {
+          if (d && d.pdfDataUrl && String(d.pdfDataUrl).startsWith("data:")) {
+            const pdfMediaId = d.pdfMediaId || uid("media_pdf");
+            putMediaBlob(pdfMediaId, d.pdfDataUrl);
+            const copy = { ...d, pdfMediaId };
+            delete copy.pdfDataUrl;
+            return copy;
+          }
+          return d;
+        });
+      }
+      return clone;
+    }
+
+    async function hydrateMediaFromIdb() {
+      const albumTargets = (appData.albums || []).filter(a => a && a.mediaId && !a.image);
+      await Promise.all(albumTargets.map(async (a) => {
+        a.image = await getMediaBlob(a.mediaId);
+      }));
+      const docs = (appData.creation && appData.creation.docs) || [];
+      const pdfTargets = docs.filter(d => d && d.pdfMediaId && !d.pdfDataUrl);
+      await Promise.all(pdfTargets.map(async (d) => {
+        d.pdfDataUrl = await getMediaBlob(d.pdfMediaId);
+      }));
+    }
 
     // デフォルトのサンプルデータ
     function createDefaultData() {
@@ -2140,9 +2295,10 @@
 
     function saveData(data = appData) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        const slim = buildSlimDataForStorage(data);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
       } catch (e) {
-        showToast("保存容量がいっぱいです。画像を減らしてください");
+        showToast("保存容量がいっぱいです。データを整理してください");
       }
     }
 
@@ -2546,10 +2702,10 @@
         if (inputEl) inputEl.value = "";
         return showToast("PDFファイルを選択してください");
       }
-      const maxBytes = 2 * 1024 * 1024; // localStorage容量保護のため2MB目安
+      const maxBytes = 100 * 1024 * 1024; // IndexedDB利用のため100MBまで対応
       if (file.size > maxBytes) {
         if (inputEl) inputEl.value = "";
-        return showToast("PDFは2MB以下のファイルを選択してください");
+        return showToast("PDFは100MB以下のファイルを選択してください");
       }
       const dataUrl = await readImageAsDataUrl(file);
       if (inputEl) inputEl.value = "";
@@ -2558,6 +2714,8 @@
       const cr = ensureCreationData();
       const today = new Date();
       const updatedAt = formatDateStr(today.getFullYear(), today.getMonth() + 1, today.getDate());
+      const pdfMediaId = uid("media_pdf");
+      await putMediaBlob(pdfMediaId, dataUrl);
       cr.docs.unshift({
         id: uid("cd"),
         folderId: cr.currentFolderId || null,
@@ -2565,6 +2723,7 @@
         title: file.name.replace(/\.pdf$/i, "") || "無題のPDF",
         fileName: file.name,
         fileSize: file.size,
+        pdfMediaId,
         pdfDataUrl: dataUrl,
         body: "",
         updatedAt
@@ -2574,10 +2733,14 @@
       showToast(`PDF「${file.name}」を追加しました`);
     }
 
-    function openCreationPdfModal(docId) {
+    async function openCreationPdfModal(docId) {
       const cr = ensureCreationData();
       const doc = cr.docs.find(d => d.id === docId);
-      if (!doc || !doc.pdfDataUrl) return showToast("PDFが見つかりません");
+      if (!doc) return showToast("PDFが見つかりません");
+      if (!doc.pdfDataUrl && doc.pdfMediaId) {
+        doc.pdfDataUrl = await getMediaBlob(doc.pdfMediaId);
+      }
+      if (!doc.pdfDataUrl) return showToast("PDFが見つかりません");
       const sizeLabel = formatStorageSize(doc.fileSize || estimateImageSizeBytes(doc.pdfDataUrl));
 
       openModal(doc.title || "PDFプレビュー", `
@@ -2595,8 +2758,12 @@
       `);
     }
 
-    function deleteCreationDocFromList(docId) {
+    async function deleteCreationDocFromList(docId) {
       const cr = ensureCreationData();
+      const target = cr.docs.find(d => d.id === docId);
+      if (target && target.pdfMediaId) {
+        await deleteMediaBlob(target.pdfMediaId);
+      }
       cr.docs = cr.docs.filter(d => d.id !== docId);
       saveData();
       closeModal();
@@ -3405,9 +3572,10 @@
       if (isList) {
         grid.innerHTML = list.map(a => {
           const oshiName = (appData.oshis.find(x => x.id === a.oshiId) || {}).name || "未分類";
-          const sizeLabel = formatStorageSize(estimateImageSizeBytes(a.image));
+          const sizeBytes = a.image ? estimateImageSizeBytes(a.image) : Number(a.imageBytes || 0);
+          const sizeLabel = formatStorageSize(sizeBytes);
           return `
-            <div class="album-list-row">
+            <div class="album-list-row" style="cursor:pointer;" onclick="openAlbumViewerModal('${a.id}', '${containerId}')">
               <div class="album-list-thumb">
                 ${a.image ? `<img src="${a.image}" alt="${escapeHtml(a.name)}">` : placeholderImgSvg()}
               </div>
@@ -3415,7 +3583,7 @@
                 <div class="album-name" style="font-size:13px;">${escapeHtml(a.name)}</div>
                 <div style="font-size:11px;color:var(--text-dark-sub);margin-top:2px;">${escapeHtml(oshiName)} ・ ${escapeHtml(sizeLabel)}</div>
               </div>
-              <button class="btn btn-rose btn-sm" style="padding:4px 9px;font-size:11px;" onclick="deleteAlbum('${a.id}', '${containerId}')">削除</button>
+              <button class="btn btn-rose btn-sm" style="padding:4px 9px;font-size:11px;" onclick="event.stopPropagation();deleteAlbum('${a.id}', '${containerId}')">削除</button>
             </div>
           `;
         }).join("");
@@ -3423,9 +3591,10 @@
       }
 
       grid.innerHTML = list.map(a => {
-        const sizeLabel = formatStorageSize(estimateImageSizeBytes(a.image));
+        const sizeBytes = a.image ? estimateImageSizeBytes(a.image) : Number(a.imageBytes || 0);
+        const sizeLabel = formatStorageSize(sizeBytes);
         return `
-        <div class="album-card">
+        <div class="album-card" style="cursor:pointer;" onclick="openAlbumViewerModal('${a.id}', '${containerId}')">
           <div class="album-img-wrap">
             ${a.image ? `<img src="${a.image}" alt="${escapeHtml(a.name)}">` : placeholderImgSvg()}
           </div>
@@ -3434,11 +3603,52 @@
               <div class="album-name">${escapeHtml(a.name)}</div>
               <div style="font-size:10px;color:var(--text-dark-sub);margin-top:1px;">${escapeHtml(sizeLabel)}</div>
             </div>
-            <button class="btn btn-rose btn-sm" style="padding:3px 7px;font-size:10px;" onclick="deleteAlbum('${a.id}', '${containerId}')">削除</button>
+            <button class="btn btn-rose btn-sm" style="padding:3px 7px;font-size:10px;" onclick="event.stopPropagation();deleteAlbum('${a.id}', '${containerId}')">削除</button>
           </div>
         </div>
       `;
       }).join("");
+    }
+
+    async function openAlbumViewerModal(albumId, containerId) {
+      const item = (appData.albums || []).find(a => a.id === albumId);
+      if (!item) return showToast("画像が見つかりません");
+      if (!item.image && item.mediaId) {
+        item.image = await getMediaBlob(item.mediaId);
+      }
+      const oshiName = (appData.oshis.find(x => x.id === item.oshiId) || {}).name || "未分類";
+      const sizeBytes = item.image ? estimateImageSizeBytes(item.image) : Number(item.imageBytes || 0);
+      const sizeLabel = formatStorageSize(sizeBytes);
+      const safeFile = `${String(item.name || "album_image").replace(/[\\/:*?"<>|]/g, "_")}.jpg`;
+
+      openModal(item.name || "画像ビューア", `
+        <div style="width:100%;max-height:60vh;border-radius:14px;background:#1A050A;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px;">
+          ${item.image
+            ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" style="max-width:100%;max-height:60vh;width:auto;height:auto;object-fit:contain;display:block;">`
+            : `<div style="padding:32px;color:#FCEFD4;font-size:13px;">画像データがありません</div>`
+          }
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--text-dark-sub);margin-bottom:12px;">
+          <span>推し：${escapeHtml(oshiName)}</span>
+          <span style="font-weight:700;">${escapeHtml(sizeLabel)}</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          ${item.image ? `<a class="btn btn-dark btn-sm" style="flex:1;text-decoration:none;" href="${item.image}" download="${escapeHtml(safeFile)}">保存・ダウンロード</a>` : ""}
+          <button type="button" class="btn btn-rose btn-sm" onclick="closeModal();deleteAlbum('${item.id}', '${containerId || "albumAllGrid"}')">削除</button>
+        </div>
+      `);
+    }
+
+    async function deleteAlbum(id, containerId) {
+      const target = (appData.albums || []).find(a => a.id === id);
+      if (target && target.mediaId) {
+        await deleteMediaBlob(target.mediaId);
+      }
+      appData.albums = (appData.albums || []).filter(a => a.id !== id);
+      saveData();
+      if (containerId === "albumAllGrid") renderAlbum(null, "albumAllGrid");
+      else renderAlbum(albumFilterOshiId, "albumGrid");
+      showToast("画像を削除しました");
     }
 
     function addLedger() {
@@ -3768,41 +3978,109 @@
       showToast("推しを追加しました");
     }
 
-    function openGoodsModal() {
-      openModal("グッズを追加", `
+    function openOshiImageCropFromFile(inputEl, editId) {
+      const file = inputEl && inputEl.files ? inputEl.files[0] : null;
+      if (!file) return;
+      const name = (document.getElementById("mOshiName")?.value || "").trim();
+      const tags = (document.getElementById("mOshiTags")?.value || "").trim();
+      const oshiColor = (document.getElementById("mOshiColorCode")?.value || "#FF6B7B").trim();
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (inputEl) inputEl.value = "";
+        const dataUrl = typeof ev.target.result === "string" ? ev.target.result : "";
+        if (!dataUrl) return showToast("画像を読み込めませんでした");
+        openTileCropModal("oshi", dataUrl, (croppedDataUrl) => {
+          openOshiModal(editId);
+          const nameEl = document.getElementById("mOshiName");
+          const tagsEl = document.getElementById("mOshiTags");
+          const codeEl = document.getElementById("mOshiColorCode");
+          const pickerEl = document.getElementById("mOshiColorPicker");
+          const hiddenEl = document.getElementById("mOshiCroppedImage");
+          const prevEl = document.getElementById("mOshiCropPreview");
+          if (nameEl) nameEl.value = name;
+          if (tagsEl) tagsEl.value = tags;
+          if (codeEl) codeEl.value = oshiColor;
+          if (pickerEl) pickerEl.value = normalizeHexColor(oshiColor) || "#FF6B7B";
+          if (hiddenEl) hiddenEl.value = croppedDataUrl;
+          if (prevEl) {
+            prevEl.innerHTML = `<img src="${croppedDataUrl}" alt="切り抜き済み" style="width:100%;height:100%;object-fit:cover;">`;
+          }
+          showToast("推し画像を切り抜きました");
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openOshiModal(editId) {
+      const o = editId ? (appData.oshis || []).find(x => x.id === editId) : null;
+      const color = normalizeHexColor(o && o.oshiColor) || "#FF6B7B";
+      const existingImg = o && o.image ? o.image : "";
+      openModal(o ? "推しを編集" : "推しを追加", `
         <div class="form-group">
-          <label class="form-label">推し</label>
-          <select id="mGoodsOshi" class="form-select">${oshiOptionsHtml(goodsFilterOshiId)}</select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">グッズ名</label>
-          <input id="mGoodsName" class="form-input" placeholder="例: アクリルスタンド">
-        </div>
-        <div class="form-group">
-          <label class="form-label">シリーズ・イベント名</label>
-          <input id="mGoodsSeries" class="form-input" placeholder="例: Winter Live 2026">
-        </div>
-        <div class="form-group">
-          <label class="form-label">区分</label>
-          <select id="mGoodsStatus" class="form-select" onchange="document.getElementById('mGoodsReleaseWrap').style.display=this.value==='upcoming'?'block':'none'">
-            <option value="owned" ${goodsTab === "owned" ? "selected" : ""}>所持済</option>
-            <option value="upcoming" ${goodsTab === "upcoming" ? "selected" : ""}>発売予定</option>
-          </select>
-        </div>
-        <div id="mGoodsReleaseWrap" class="form-group" style="display:${goodsTab === "upcoming" ? "block" : "none"};">
-          <label class="form-label">発売日</label>
-          <input id="mGoodsRelease" type="date" class="form-input">
+          <label class="form-label">名前</label>
+          <input id="mOshiName" class="form-input" value="${o ? escapeHtml(o.name) : ""}" placeholder="例: ルカ">
         </div>
         <div class="form-group">
           <label class="form-label">タグ（カンマ区切り）</label>
-          <input id="mGoodsTags" class="form-input" placeholder="例: アクスタ, 限定">
+          <input id="mOshiTags" class="form-input" value="${o && o.tags ? escapeHtml(o.tags.join(", ")) : ""}" placeholder="例: 最推し, 歌い手">
         </div>
         <div class="form-group">
-          <label class="form-label">画像（任意）</label>
-          <input id="mGoodsFile" type="file" accept="image/*" class="form-input">
+          <label class="form-label">推しカラー</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="mOshiColorPicker" type="color" value="${escapeHtml(color)}" onchange="document.getElementById('mOshiColorCode').value=this.value.toUpperCase()" style="width:44px;height:36px;border:none;background:transparent;cursor:pointer;padding:0;">
+            <input id="mOshiColorCode" type="text" class="form-input" value="${escapeHtml(color)}" maxlength="7" style="width:110px;font-family:monospace;">
+          </div>
         </div>
-        <button class="btn btn-dark" style="width:100%;" onclick="submitGoodsModal()">保存する</button>
+        <div class="form-group">
+          <label class="form-label">画像（拡大・縮小・切り抜き対応）</label>
+          <input id="mOshiCroppedImage" type="hidden" value="">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div id="mOshiCropPreview" style="width:60px;height:60px;border-radius:14px;background:#EED9B5;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(42,17,21,0.16);">
+              ${existingImg ? `<img src="${existingImg}" alt="現在の画像" style="width:100%;height:100%;object-fit:cover;">` : placeholderPersonSvg()}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
+              <label class="btn btn-outline btn-sm" style="margin:0;">
+                画像を選んで切り抜く
+                <input id="mOshiFile" type="file" accept="image/*" style="display:none;" onchange="openOshiImageCropFromFile(this, '${editId || ""}')">
+              </label>
+              ${existingImg ? `<button type="button" class="btn btn-outline btn-sm" onclick="openTileCropModal('oshi', '${existingImg}', (croppedDataUrl) => { const hiddenEl = document.getElementById('mOshiCroppedImage'); const prevEl = document.getElementById('mOshiCropPreview'); if (hiddenEl) hiddenEl.value = croppedDataUrl; if (prevEl) prevEl.innerHTML = '<img src=\\'' + croppedDataUrl + '\\' style=\\'width:100%;height:100%;object-fit:cover;\\'>'; showToast('推し画像を切り抜きました'); })">現在の画像を再切り抜き</button>` : ""}
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-dark" style="width:100%;" onclick="submitOshiModal('${editId || ""}')">保存する</button>
       `);
+    }
+
+    async function submitOshiModal(editId) {
+      const name = (document.getElementById("mOshiName")?.value || "").trim();
+      if (!name) return showToast("名前を入力してください");
+      const tags = (document.getElementById("mOshiTags")?.value || "").split(",").map(s => s.trim()).filter(Boolean);
+      const oshiColor = normalizeHexColor(document.getElementById("mOshiColorCode")?.value) || "#FF6B7B";
+      const croppedImage = (document.getElementById("mOshiCroppedImage")?.value || "").trim();
+      const file = document.getElementById("mOshiFile")?.files?.[0];
+      const image = croppedImage || (file ? await readAndCompressImage(file) : "");
+
+      if (editId) {
+        const o = (appData.oshis || []).find(x => x.id === editId);
+        if (o) {
+          o.name = name;
+          o.tags = tags;
+          o.oshiColor = oshiColor;
+          if (image) o.image = image;
+        }
+        saveData();
+        closeModal();
+        renderOshiDetail();
+        renderOshiTop();
+        showToast("推し情報を更新しました");
+        return;
+      }
+
+      appData.oshis.push({ id: uid("o"), name, tags, oshiColor, image });
+      saveData();
+      closeModal();
+      renderOshiTop();
+      showToast("推しを追加しました");
     }
 
     // 習慣・計画管理（画像準拠）
@@ -3956,8 +4234,19 @@
       const name = document.getElementById("mAlbumName").value.trim() || "新しい写真";
       const file = document.getElementById("mAlbumFile").files[0];
       const image = await readAndCompressImage(file);
+      const mediaId = image ? uid("media_a") : "";
+      if (image && mediaId) {
+        await putMediaBlob(mediaId, image);
+      }
 
-      appData.albums.push({ id: uid("a"), oshiId, name, image });
+      appData.albums.push({
+        id: uid("a"),
+        oshiId,
+        name,
+        mediaId,
+        imageBytes: image ? estimateImageSizeBytes(image) : 0,
+        image
+      });
       saveData();
       closeModal();
       if (currentScreen === "album") renderAlbum(albumFilterOshiId, "albumGrid");
@@ -5373,12 +5662,13 @@
       offsetY: 0,
       dragging: false,
       lastX: 0,
-      lastY: 0
+      lastY: 0,
+      onApply: null
     };
 
-    function openTileCropModal(tileKey, dataUrl) {
+    function openTileCropModal(tileKey, dataUrl, onApply) {
       const def = HOME_TILE_DEFS.find(t => t.key === tileKey);
-      const label = def ? def.label : "タイル";
+      const label = tileKey === "oshi" ? "推し画像" : (def ? def.label : "タイル");
       cropState = {
         tileKey,
         src: dataUrl,
@@ -5390,7 +5680,8 @@
         offsetY: 0,
         dragging: false,
         lastX: 0,
-        lastY: 0
+        lastY: 0,
+        onApply: typeof onApply === "function" ? onApply : null
       };
 
       openModal(`${label}の画像を切り抜き`, `
@@ -5522,6 +5813,12 @@
         ctx.drawImage(img, drawX, drawY, drawW * ratio, drawH * ratio);
 
         const croppedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        if (typeof cropState.onApply === "function") {
+          const cb = cropState.onApply;
+          cropState.onApply = null;
+          cb(croppedDataUrl);
+          return;
+        }
         const s = ensureSettingsData();
         s.homeTileImages[cropState.tileKey] = croppedDataUrl;
         saveData();
@@ -5560,29 +5857,30 @@
       showToast("設定を更新しました");
     }
 
-    function cycleSettingTheme() {
-      const s = ensureSettingsData();
-      s.theme = s.theme === "深紅" ? "ボルドー" : "深紅";
-      saveData();
-      renderSettings();
-      renderHome();
-      showToast(`テーマを「${s.theme}」に変更しました`);
-    }
-
-    function renderSettings() {
+    async function renderSettings() {
       const wrap = document.getElementById("settingsList");
       if (!wrap) return;
       const s = ensureSettingsData();
-      const quotaBytes = 5 * 1024 * 1024; // localStorageの一般的な目安（5MB）
-      let usedBytes = 0;
+      let quotaBytes = TARGET_QUOTA_BYTES;
+      if (navigator.storage && typeof navigator.storage.estimate === "function") {
+        try {
+          const est = await navigator.storage.estimate();
+          if (est && est.quota) quotaBytes = Math.min(TARGET_QUOTA_BYTES, Number(est.quota));
+        } catch (e) {}
+      }
+
+      let lsBytes = 0;
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || JSON.stringify(appData || {});
-        usedBytes = new Blob([raw]).size;
+        lsBytes = new Blob([raw]).size;
       } catch (e) {
-        usedBytes = 0;
+        lsBytes = 0;
       }
+      const idbStats = await getIndexedDbStats();
+      const usedBytes = lsBytes + idbStats.totalBytes;
       const usagePct = Math.min(100, (usedBytes / quotaBytes) * 100);
       const usagePctText = usagePct < 0.1 && usedBytes > 0 ? "<0.1%" : `${usagePct.toFixed(1)}%`;
+      const quotaLabel = `${(quotaBytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 
       const byteSizeOf = (obj) => {
         try {
@@ -5595,12 +5893,12 @@
       const cr = ensureCreationData();
       const breakdown = [
         {
-          label: "アルバム（画像）",
-          bytes: byteSizeOf(appData.albums)
+          label: "アルバム（画像・IDB）",
+          bytes: byteSizeOf(appData.albums) + idbStats.albumBytes
         },
         {
-          label: "作品・創作管理（PDF・記事）",
-          bytes: byteSizeOf(cr)
+          label: "作品・創作管理（PDF・IDB）",
+          bytes: byteSizeOf(cr) + idbStats.pdfBytes
         },
         {
           label: "推し活（推し・グッズ・イベント）",
@@ -5628,13 +5926,14 @@
 
       wrap.innerHTML = `
         <div style="padding:12px 6px;border-bottom:1px solid rgba(42,17,21,0.12);">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px;font-weight:700;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;font-weight:700;gap:8px;">
             <span>使用容量</span>
-            <span>${escapeHtml(formatStorageSize(usedBytes))} / 5.00 MB（${escapeHtml(usagePctText)}）</span>
+            <span style="text-align:right;">${escapeHtml(formatStorageSize(usedBytes))} / ${escapeHtml(quotaLabel)}（${escapeHtml(usagePctText)}）</span>
           </div>
           <div style="width:100%;height:8px;border-radius:999px;background:rgba(42,17,21,0.14);overflow:hidden;">
             <div style="width:${usagePct.toFixed(1)}%;height:100%;background:${usagePct >= 85 ? "var(--accent-rose)" : "var(--bg-dark)"};transition:width 0.2s;"></div>
           </div>
+          <div style="font-size:10px;color:var(--text-dark-sub);margin-top:4px;">画像・PDFは IndexedDB に保存（端末の空き容量に依存）</div>
           <details style="margin-top:10px;">
             <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--text-dark-sub);user-select:none;">内訳を見る</summary>
             <div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--card-cream-soft);display:flex;flex-direction:column;gap:7px;">
@@ -5838,6 +6137,10 @@
     renderHabits();
     applyCustomFont();
     applyCustomPalette();
+    hydrateMediaFromIdb().then(() => {
+      if (currentScreen === "album") renderAlbum(albumFilterOshiId, "albumGrid");
+      if (currentScreen === "album_all") renderAlbum(null, "albumAllGrid");
+    });
   </script>
 </body>
 </html>
