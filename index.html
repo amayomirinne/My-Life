@@ -4127,6 +4127,51 @@
       showToast(`${target.name}を ${mins >= 0 ? "+" : ""}${mins}分 調整しました`);
     }
 
+    function openGoodsModal() {
+      const defaultStatus = goodsTab === "upcoming" ? "upcoming" : "owned";
+      openModal("グッズを追加", `
+        <div class="form-group">
+          <label class="form-label">推し</label>
+          <select id="mGoodsOshi" class="form-select">${oshiOptionsHtml(goodsFilterOshiId)}</select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">グッズ名</label>
+          <input id="mGoodsName" class="form-input" placeholder="例: 冬限定アクリルスタンド">
+        </div>
+        <div class="form-group">
+          <label class="form-label">シリーズ・イベント名</label>
+          <input id="mGoodsSeries" class="form-input" placeholder="例: Winter Collection">
+        </div>
+        <div class="form-group">
+          <label class="form-label">状態</label>
+          <select id="mGoodsStatus" class="form-select" onchange="toggleGoodsReleaseField()">
+            <option value="owned" ${defaultStatus === "owned" ? "selected" : ""}>所持済</option>
+            <option value="upcoming" ${defaultStatus === "upcoming" ? "selected" : ""}>発売予定</option>
+          </select>
+        </div>
+        <div id="mGoodsReleaseGroup" class="form-group" style="display:${defaultStatus === "upcoming" ? "block" : "none"};">
+          <label class="form-label">発売日</label>
+          <input id="mGoodsRelease" type="date" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">タグ（カンマ区切り）</label>
+          <input id="mGoodsTags" class="form-input" placeholder="例: アクスタ, 限定">
+        </div>
+        <div class="form-group">
+          <label class="form-label">画像（任意）</label>
+          <input id="mGoodsFile" type="file" accept="image/*" class="form-input">
+        </div>
+        <button class="btn btn-dark" style="width:100%;" onclick="submitGoodsModal()">保存する</button>
+      `);
+    }
+
+    function toggleGoodsReleaseField() {
+      const statusEl = document.getElementById("mGoodsStatus");
+      const groupEl = document.getElementById("mGoodsReleaseGroup");
+      if (!statusEl || !groupEl) return;
+      groupEl.style.display = statusEl.value === "upcoming" ? "block" : "none";
+    }
+
     async function submitGoodsModal() {
       const oshiId = document.getElementById("mGoodsOshi").value;
       const name = document.getElementById("mGoodsName").value.trim();
