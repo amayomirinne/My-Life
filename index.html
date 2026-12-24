@@ -2339,10 +2339,11 @@
       const kb = b / 1024;
       if (kb < 1024) return `${kb.toFixed(1)} KB`;
       const mb = kb / 1024;
-      return `${mb.toFixed(2)} MB`;
+      if (mb < 1024) return `${mb.toFixed(1)} MB`;
+      return `${(mb / 1024).toFixed(2)} GB`;
     }
 
-    // 画像リサイズしてDataURL化（localStorage容量対策）
+    // 画像リサイズしてDataURL化（IndexedDB容量対策＋高画質化）
     function readAndCompressImage(file) {
       return new Promise((resolve) => {
         if (!file) return resolve("");
@@ -2350,7 +2351,7 @@
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            const max = 420;
+            const max = 1600;
             let w = img.width;
             let h = img.height;
             if (w > max || h > max) {
@@ -2360,8 +2361,13 @@
             const canvas = document.createElement("canvas");
             canvas.width = w;
             canvas.height = h;
-            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.72));
+            const ctx = canvas.getContext("2d");
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, 0, 0, w, h);
+            const mime = file.type === "image/png" ? "image/png" : "image/jpeg";
+            const quality = mime === "image/png" ? undefined : 0.92;
+            resolve(canvas.toDataURL(mime, quality));
           };
           img.onerror = () => resolve("");
           img.src = ev.target.result;
@@ -5838,11 +5844,13 @@
 
     function applyTileCrop() {
       const stageSize = 240;
-      const outSize = 420;
+      const outSize = 1080;
       const canvas = document.createElement("canvas");
       canvas.width = outSize;
       canvas.height = outSize;
       const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
 
       const img = new Image();
       img.onload = () => {
@@ -5857,7 +5865,7 @@
         ctx.fillRect(0, 0, outSize, outSize);
         ctx.drawImage(img, drawX, drawY, drawW * ratio, drawH * ratio);
 
-        const croppedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        const croppedDataUrl = canvas.toDataURL("image/png");
         if (typeof cropState.onApply === "function") {
           const cb = cropState.onApply;
           cropState.onApply = null;
@@ -5975,33 +5983,13 @@
             <span>使用容量</span>
             <span style="text-align:right;">${escapeHtml(formatStorageSize(usedBytes))} / ${escapeHtml(quotaLabel)}（${escapeHtml(usagePctText)}）</span>
           </div>
-          <div style="width:100%;height:8px;border-radius:999px;background:rgba(42,17,21,0.14);overflow:hidden;">
-            <div style="width:${usagePct.toFixed(1)}%;height:100%;background:${usagePct >= 85 ? "var(--accent-rose)" : "var(--bg-dark)"};transition:width 0.2s;"></div>
-          </div>
-          <div style="font-size:10px;color:var(--text-dark-sub);margin-top:4px;">画像・PDFは IndexedDB に保存（端末の空き容量に依存）</div>
-          <details style="margin-top:10px;">
-            <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--text-dark-sub);user-select:none;">内訳を見る</summary>
-            <div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--card-cream-soft);display:flex;flex-direction:column;gap:7px;">
-              ${breakdown.map(item => {
-                const ratio = usedBytes > 0 ? Math.min(100, (item.bytes / usedBytes) * 100) : 0;
-                return `
-                  <div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:3px;">
-                      <span>${escapeHtml(item.label)}</span>
-                      <span>${escapeHtml(formatStorageSize(item.bytes))}（${ratio.toFixed(1)}%）</span>
-                    </div>
-                    <div style="width:100%;height:5px;border-radius:999px;background:rgba(42,17,21,0.12);overflow:hidden;">
-                      <div style="width:${ratio.toFixed(1)}%;height:100%;background:var(--bg-dark);"></div>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </details>
-        </div>
-        <div class="settings-item">
+        <div class="settings-item" style="flex-wrap:wrap;gap:8px;">
           <span>テーマカラー</span>
-          <button type="button" class="btn btn-dark btn-sm" onclick="cycleSettingTheme()">${escapeHtml(s.theme || "ボルドー")}</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <input id="settingsThemePicker" type="color" value="${escapeHtml(normalizeHexColor(s.bgColor) || (s.theme === "深紅" ? "#6A0D20" : "#4A0816"))}" onchange="syncSettingsThemeColor(this.value)" style="width:36px;height:30px;border:none;background:transparent;cursor:pointer;padding:0;">
+            <input id="settingsThemeCode" type="text" class="form-input" value="${escapeHtml(normalizeHexColor(s.bgColor) || (s.theme === "深紅" ? "#6A0D20" : "#4A0816"))}" placeholder="#4A0816" maxlength="7" style="width:94px;padding:5px 8px;font-size:12px;font-family:monospace;" onchange="setSettingsThemeColor(this.value)">
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetSettingsThemeColor()">戻す</button>
+          </div>
         </div>
         <div class="toggle-row">
           <span style="font-size:14px;font-weight:700;">ホーム検索バーを表示</span>
@@ -6012,6 +6000,40 @@
           <button type="button" class="switch ${s.highlightOshi !== false ? "on" : ""}" onclick="toggleSettingFlag('highlightOshi');renderSettings();"></button>
         </div>
       `;
+    }
+
+    function syncSettingsThemeColor(val) {
+      const normalized = normalizeHexColor(val);
+      if (!normalized) return;
+      const codeEl = document.getElementById("settingsThemeCode");
+      if (codeEl) codeEl.value = normalized;
+      setSettingsThemeColor(normalized);
+    }
+
+    function setSettingsThemeColor(val) {
+      const normalized = normalizeHexColor(val);
+      if (!normalized) {
+        return showToast("カラーコードは #RRGGBB 形式で入力してください");
+      }
+      const s = ensureSettingsData();
+      s.bgColor = normalized;
+      s.theme = normalized;
+      saveData();
+      applyCustomPalette();
+      renderHome();
+      renderSettings();
+      showToast(`テーマカラーを ${normalized} に変更しました`);
+    }
+
+    function resetSettingsThemeColor() {
+      const s = ensureSettingsData();
+      s.bgColor = "";
+      s.theme = "ボルドー";
+      saveData();
+      applyCustomPalette();
+      renderHome();
+      renderSettings();
+      showToast("テーマカラーをデフォルトに戻しました");
     }
 
     function resetDemoData() {
