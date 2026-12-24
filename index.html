@@ -4809,8 +4809,21 @@
     }
 
     function getEventsForDate(dateStr) {
+      const dt = parseDateStr(dateStr);
+      const weekday = dt.getDay(); // 0:日, 1:月, ... 6:土
       return ensureCalendarEvents()
-        .filter(e => e.date === dateStr)
+        .filter(e => {
+          if (e.date === dateStr) return true;
+          const repeat = e.repeat || { type: "none", days: [] };
+          if (!repeat || repeat.type === "none") return false;
+          if (e.date && dateStr < e.date) return false;
+          if (repeat.type === "daily") return true;
+          if (repeat.type === "weekly") {
+            const days = Array.isArray(repeat.days) ? repeat.days.map(Number) : [];
+            return days.includes(weekday);
+          }
+          return false;
+        })
         .sort((a, b) => {
           if (a.allDay && !b.allDay) return -1;
           if (!a.allDay && b.allDay) return 1;
@@ -5007,15 +5020,33 @@
         body.innerHTML = `<div class="empty-msg" style="padding:14px 6px;">登録されている予定はありません</div>`;
         return;
       }
-      body.innerHTML = evs.map(ev => `
+      body.innerHTML = evs.map(ev => {
+        const repBadge = formatRepeatLabel(ev.repeat);
+        return `
         <div class="cal-event-item" style="border-left-color:${escapeHtml(getCalColorHex(ev.color))};" onclick="openCalEventModal('${ev.id}')">
           <div class="cal-event-time">${ev.allDay ? "終日" : `${escapeHtml(ev.startTime)}〜${escapeHtml(ev.endTime)}`}</div>
           <div style="flex:1;min-width:0;">
-            <div style="font-size:14px;font-weight:700;">${escapeHtml(ev.title)}</div>
+            <div style="font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span>${escapeHtml(ev.title)}</span>
+              ${repBadge ? `<span class="tag" style="font-size:10px;padding:2px 7px;">${escapeHtml(repBadge)}</span>` : ""}
+            </div>
             ${ev.memo ? `<div style="font-size:12px;color:var(--text-dark-sub);margin-top:2px;">${escapeHtml(ev.memo)}</div>` : ""}
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
+    }
+
+    function formatRepeatLabel(repeat) {
+      if (!repeat || repeat.type === "none") return "";
+      if (repeat.type === "daily") return "毎日";
+      if (repeat.type === "weekly") {
+        const names = ["日", "月", "火", "水", "木", "金", "土"];
+        const days = Array.isArray(repeat.days) ? repeat.days.map(Number).sort((a, b) => a - b) : [];
+        if (!days.length) return "毎週";
+        return "毎週(" + days.map(d => names[d] || "").join("") + ")";
+      }
+      return "";
     }
 
     let modalCalColor = "red";
@@ -5025,6 +5056,18 @@
       modalCalColor = ev ? (ev.color || "red") : "red";
       const allDay = ev ? Boolean(ev.allDay) : false;
       const customColors = Array.isArray(appData.calendarCustomColors) ? appData.calendarCustomColors : [];
+      const repeat = ev && ev.repeat ? ev.repeat : { type: "none", days: [] };
+      const repeatType = repeat.type || "none";
+      const repeatDays = Array.isArray(repeat.days) ? repeat.days.map(Number) : [];
+      const weekdayOpts = [
+        { d: 1, label: "月" },
+        { d: 2, label: "火" },
+        { d: 3, label: "水" },
+        { d: 4, label: "木" },
+        { d: 5, label: "金" },
+        { d: 6, label: "土" },
+        { d: 0, label: "日" }
+      ];
 
       openModal(ev ? "予定を編集" : "予定を追加", `
         <div class="form-group">
@@ -5032,8 +5075,24 @@
           <input id="mCalTitle" class="form-input" value="${ev ? escapeHtml(ev.title) : ""}" placeholder="例: ライブ配信視聴 / 買い物">
         </div>
         <div class="form-group">
-          <label class="form-label">日付</label>
+          <label class="form-label">日付（開始日）</label>
           <input id="mCalDate" type="date" class="form-input" value="${ev ? escapeHtml(ev.date) : calSelectedDate}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">繰り返し</label>
+          <select id="mCalRepeatType" class="form-select" onchange="toggleCalRepeatDays()">
+            <option value="none" ${repeatType === "none" ? "selected" : ""}>なし</option>
+            <option value="daily" ${repeatType === "daily" ? "selected" : ""}>毎日</option>
+            <option value="weekly" ${repeatType === "weekly" ? "selected" : ""}>曜日ごと</option>
+          </select>
+          <div id="mCalRepeatDaysGroup" style="display:${repeatType === "weekly" ? "flex" : "none"};flex-wrap:wrap;gap:6px;margin-top:8px;">
+            ${weekdayOpts.map(w => `
+              <label class="habit-chip ${repeatDays.includes(w.d) ? "active" : ""}" style="padding:5px 10px;">
+                <input type="checkbox" name="mCalRepeatDay" value="${w.d}" ${repeatDays.includes(w.d) ? "checked" : ""} style="display:none;" onchange="this.parentElement.classList.toggle('active', this.checked)">
+                <span>${w.label}</span>
+              </label>
+            `).join("")}
+          </div>
         </div>
         <div class="form-group" style="display:flex;align-items:center;gap:8px;">
           <input id="mCalAllDay" type="checkbox" ${allDay ? "checked" : ""} onchange="toggleCalTimeFields()">
@@ -5120,6 +5179,13 @@
       document.getElementById("mCalTimeGroup").style.display = checked ? "none" : "grid";
     }
 
+    function toggleCalRepeatDays() {
+      const sel = document.getElementById("mCalRepeatType");
+      const group = document.getElementById("mCalRepeatDaysGroup");
+      if (!sel || !group) return;
+      group.style.display = sel.value === "weekly" ? "flex" : "none";
+    }
+
     function selectModalCalColor(c) {
       modalCalColor = c;
       document.querySelectorAll(".color-dot-opt").forEach(el => {
@@ -5132,6 +5198,15 @@
       const title = document.getElementById("mCalTitle").value.trim();
       if (!title) return showToast("タイトルを入力してください");
       const date = document.getElementById("mCalDate").value || calSelectedDate;
+      const repeatType = document.getElementById("mCalRepeatType")?.value || "none";
+      const repeatDays = Array.from(document.querySelectorAll('input[name="mCalRepeatDay"]:checked')).map(el => Number(el.value));
+      if (repeatType === "weekly" && !repeatDays.length) {
+        return showToast("繰り返す曜日を1つ以上選択してください");
+      }
+      const repeat = {
+        type: repeatType,
+        days: repeatType === "weekly" ? repeatDays : []
+      };
       const allDay = document.getElementById("mCalAllDay").checked;
       const startTime = allDay ? "" : (document.getElementById("mCalStart").value || "10:00");
       const endTime = allDay ? "" : (document.getElementById("mCalEnd").value || "11:00");
@@ -5143,6 +5218,7 @@
         if (target) {
           target.title = title;
           target.date = date;
+          target.repeat = repeat;
           target.allDay = allDay;
           target.startTime = startTime;
           target.endTime = endTime;
@@ -5150,7 +5226,7 @@
           target.memo = memo;
         }
       } else {
-        list.push({ id: uid("ce"), title, date, allDay, startTime, endTime, color: modalCalColor, memo });
+        list.push({ id: uid("ce"), title, date, repeat, allDay, startTime, endTime, color: modalCalColor, memo });
       }
       calSelectedDate = date;
       const dt = parseDateStr(date);
