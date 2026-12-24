@@ -1472,6 +1472,17 @@
           <button class="link-btn" onclick="openOshiModal()">+ 推しを追加</button>
         </div>
 
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <label for="oshiSortSelect" style="font-size:12px;color:var(--text-light-dim);font-weight:700;white-space:nowrap;">並べ替え</label>
+          <select id="oshiSortSelect" class="form-select" style="padding:6px 10px;font-size:12px;" onchange="setOshiSortMode(this.value)">
+            <option value="manual">手動</option>
+            <option value="name_asc">昇順（名前）</option>
+            <option value="name_desc">降順（名前）</option>
+            <option value="created_asc">昇順（追加日）</option>
+            <option value="created_desc">降順（追加日）</option>
+          </select>
+        </div>
+
         <div id="oshiListRow" class="oshi-scroll"></div>
 
         <div class="section-header">
@@ -1512,6 +1523,15 @@
           <span id="goodsFilterLabel" style="font-size:12px;color:var(--text-light-dim);font-weight:600;">すべて表示</span>
           <button class="btn btn-cream btn-sm" onclick="openGoodsModal()">+ グッズを追加</button>
         </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <label for="goodsSortSelect" style="font-size:12px;color:var(--text-light-dim);font-weight:700;white-space:nowrap;">並べ替え</label>
+          <select id="goodsSortSelect" class="form-select" style="padding:6px 10px;font-size:12px;" onchange="setGoodsSortMode(this.value)">
+            <option value="default">デフォルト</option>
+            <option value="oshi">推しごと</option>
+            <option value="name_asc">昇順（名前）</option>
+            <option value="name_desc">降順（名前）</option>
+          </select>
+        </div>
         <div class="tab-bar">
           <button id="tabGoodsOwned" class="tab-btn active" onclick="setGoodsTab('owned')">所持済</button>
           <button id="tabGoodsUpcoming" class="tab-btn" onclick="setGoodsTab('upcoming')">発売予定</button>
@@ -1524,6 +1544,16 @@
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <span id="eventsFilterLabel" style="font-size:12px;color:var(--text-light-dim);font-weight:600;">すべて表示</span>
           <button class="btn btn-cream btn-sm" onclick="openEventModal()">+ イベントを追加</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <label for="eventsSortSelect" style="font-size:12px;color:var(--text-light-dim);font-weight:700;white-space:nowrap;">並べ替え</label>
+          <select id="eventsSortSelect" class="form-select" style="padding:6px 10px;font-size:12px;" onchange="setEventSortMode(this.value)">
+            <option value="default">デフォルト</option>
+            <option value="name_asc">昇順（名前）</option>
+            <option value="name_desc">降順（名前）</option>
+            <option value="attend_asc">昇順（参加日）</option>
+            <option value="attend_desc">降順（参加日）</option>
+          </select>
         </div>
         <div class="tab-bar">
           <button id="tabEventUpcoming" class="tab-btn active" onclick="setEventTab('upcoming')">これから</button>
@@ -2101,15 +2131,18 @@
             id: "o1",
             name: "ルカ",
             tags: ["最推し", "歌い手", "2026年"],
-            image: ""
+            image: "",
+            createdAt: 1764547200000
           },
           {
             id: "o2",
             name: "アオイ",
             tags: ["箱推し", "ゲーム配信"],
-            image: ""
+            image: "",
+            createdAt: 1764633600000
           }
         ],
+        oshiSortMode: "manual",
         goods: [
           {
             id: "g1",
@@ -2285,7 +2318,9 @@
     let albumFilterOshiId = null;
     let albumViewMode = "tile"; // "tile" | "list"
     let goodsTab = "owned";
+    let goodsSortMode = "default";
     let eventTab = "upcoming";
+    let eventSortMode = "default";
     let selectedEventId = null;
     let selectedCreationDocId = null;
     let calYear = 2026;
@@ -3095,10 +3130,69 @@
     }
 
     // 推し活トップ描画
+    function ensureOshiCreatedAt() {
+      let changed = false;
+      (appData.oshis || []).forEach((o, idx) => {
+        if (typeof o.createdAt !== "number" || !Number.isFinite(o.createdAt)) {
+          o.createdAt = 1764547200000 + idx * 86400000;
+          changed = true;
+        }
+      });
+      if (!appData.oshiSortMode) {
+        appData.oshiSortMode = "manual";
+        changed = true;
+      }
+      if (changed) saveData();
+    }
+
+    function setOshiSortMode(mode) {
+      const valid = ["manual", "name_asc", "name_desc", "created_asc", "created_desc"];
+      appData.oshiSortMode = valid.includes(mode) ? mode : "manual";
+      saveData();
+      renderOshiTop();
+    }
+
+    function getSortedOshis() {
+      ensureOshiCreatedAt();
+      const mode = appData.oshiSortMode || "manual";
+      const list = [...(appData.oshis || [])];
+      if (mode === "name_asc") {
+        list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ja"));
+      } else if (mode === "name_desc") {
+        list.sort((a, b) => String(b.name || "").localeCompare(String(a.name || ""), "ja"));
+      } else if (mode === "created_asc") {
+        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      } else if (mode === "created_desc") {
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+      return list;
+    }
+
+    function moveOshiManual(oshiId, delta) {
+      const list = appData.oshis || [];
+      const idx = list.findIndex(o => o.id === oshiId);
+      if (idx === -1) return;
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+      appData.oshiSortMode = "manual";
+      const [item] = list.splice(idx, 1);
+      list.splice(targetIdx, 0, item);
+      saveData();
+      renderOshiTop();
+    }
+
     function renderOshiTop() {
+      ensureOshiCreatedAt();
+      const sortSelect = document.getElementById("oshiSortSelect");
+      if (sortSelect) sortSelect.value = appData.oshiSortMode || "manual";
+
       const row = document.getElementById("oshiListRow");
-      const cards = appData.oshis.map(o => {
+      const sorted = getSortedOshis();
+      const isManual = (appData.oshiSortMode || "manual") === "manual";
+      const cards = sorted.map((o, idx) => {
         const oshiColor = o.oshiColor || "#FF6B7B";
+        const canLeft = isManual && idx > 0;
+        const canRight = isManual && idx < sorted.length - 1;
         return `
         <div class="oshi-card" style="border-top:5px solid ${escapeHtml(oshiColor)};" onclick="openOshiDetail('${o.id}')">
           <div class="oshi-avatar">
@@ -3112,6 +3206,12 @@
             <div class="tag-list">
               ${(o.tags || []).slice(0, 2).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
             </div>
+            ${isManual ? `
+              <div style="display:flex;justify-content:space-between;gap:4px;margin-top:7px;" onclick="event.stopPropagation()">
+                <button type="button" class="habit-mini-btn" style="flex:1;" ${canLeft ? "" : "disabled style='flex:1;opacity:0.35;'"} onclick="moveOshiManual('${o.id}', -1)">←</button>
+                <button type="button" class="habit-mini-btn" style="flex:1;" ${canRight ? "" : "disabled style='flex:1;opacity:0.35;'"} onclick="moveOshiManual('${o.id}', 1)">→</button>
+              </div>
+            ` : ""}
           </div>
         </div>
       `;
@@ -3228,16 +3328,41 @@
       renderGoods();
     }
 
+    function setGoodsSortMode(mode) {
+      const valid = ["default", "oshi", "name_asc", "name_desc"];
+      goodsSortMode = valid.includes(mode) ? mode : "default";
+      renderGoods();
+    }
+
+    function getOshiNameById(oshiId) {
+      return (appData.oshis.find(x => x.id === oshiId) || {}).name || "未分類";
+    }
+
     function renderGoods() {
       const labelEl = document.getElementById("goodsFilterLabel");
       const o = appData.oshis.find(x => x.id === goodsFilterOshiId);
       labelEl.textContent = o ? `絞り込み：${o.name}` : "すべて表示";
+
+      const sortSelect = document.getElementById("goodsSortSelect");
+      if (sortSelect) sortSelect.value = goodsSortMode;
 
       const list = appData.goods.filter(g => {
         const matchTab = g.status === goodsTab;
         const matchOshi = !goodsFilterOshiId || g.oshiId === goodsFilterOshiId;
         return matchTab && matchOshi;
       });
+
+      if (goodsSortMode === "name_asc") {
+        list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ja"));
+      } else if (goodsSortMode === "name_desc") {
+        list.sort((a, b) => String(b.name || "").localeCompare(String(a.name || ""), "ja"));
+      } else if (goodsSortMode === "oshi") {
+        list.sort((a, b) => {
+          const cmp = getOshiNameById(a.oshiId).localeCompare(getOshiNameById(b.oshiId), "ja");
+          if (cmp !== 0) return cmp;
+          return String(a.name || "").localeCompare(String(b.name || ""), "ja");
+        });
+      }
 
       const el = document.getElementById("goodsList");
       if (!list.length) {
@@ -3246,7 +3371,7 @@
       }
 
       el.innerHTML = list.map(g => {
-        const oshiName = (appData.oshis.find(x => x.id === g.oshiId) || {}).name || "未分類";
+        const oshiName = getOshiNameById(g.oshiId);
         return `
           <div class="item-card">
             <div class="item-thumb">
@@ -3301,16 +3426,41 @@
       renderEvents();
     }
 
+    function setEventSortMode(mode) {
+      const valid = ["default", "name_asc", "name_desc", "attend_asc", "attend_desc"];
+      eventSortMode = valid.includes(mode) ? mode : "default";
+      renderEvents();
+    }
+
     function renderEvents() {
       const labelEl = document.getElementById("eventsFilterLabel");
       const o = appData.oshis.find(x => x.id === eventsFilterOshiId);
       labelEl.textContent = o ? `絞り込み：${o.name}` : "すべて表示";
+
+      const sortSelect = document.getElementById("eventsSortSelect");
+      if (sortSelect) sortSelect.value = eventSortMode;
 
       const list = appData.events.filter(e => {
         const matchTab = e.status === eventTab;
         const matchOshi = !eventsFilterOshiId || e.oshiId === eventsFilterOshiId;
         return matchTab && matchOshi;
       });
+
+      if (eventSortMode === "name_asc") {
+        list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ja"));
+      } else if (eventSortMode === "name_desc") {
+        list.sort((a, b) => String(b.name || "").localeCompare(String(a.name || ""), "ja"));
+      } else if (eventSortMode === "attend_asc" || eventSortMode === "attend_desc") {
+        const dir = eventSortMode === "attend_asc" ? 1 : -1;
+        list.sort((a, b) => {
+          const da = String(a.attendDate || "");
+          const db = String(b.attendDate || "");
+          if (!da && !db) return 0;
+          if (!da) return 1;
+          if (!db) return -1;
+          return da.localeCompare(db) * dir;
+        });
+      }
 
       const el = document.getElementById("eventsList");
       if (!list.length) {
@@ -4018,7 +4168,7 @@
         return;
       }
 
-      appData.oshis.push({ id: uid("o"), name, tags, oshiColor, image });
+      appData.oshis.push({ id: uid("o"), name, tags, oshiColor, image, createdAt: Date.now() });
       saveData();
       closeModal();
       renderOshiTop();
