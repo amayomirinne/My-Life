@@ -2487,7 +2487,14 @@
       if (screen === "todo") renderTodo();
       if (screen === "ledger") renderLedger();
       if (screen === "habits") renderHabits();
-      if (screen === "calendar") renderCalendar();
+      if (screen === "calendar") {
+        const ref = getReferenceToday();
+        calYear = ref.year;
+        calMonth = ref.month;
+        calSelectedDate = ref.dateStr;
+        calViewMode = "month";
+        renderCalendar();
+      }
       if (screen === "creation") renderCreation();
       if (screen === "creation-editor") renderCreationEditor();
       if (screen === "customize") renderCustomize();
