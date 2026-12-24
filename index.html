@@ -4383,6 +4383,21 @@
       return appData.habits;
     }
 
+    function setHabitMode(mode) {
+      const h = ensureHabitsData();
+      h.mode = mode === "plan" ? "plan" : "timer";
+      saveData();
+      renderHabits();
+    }
+
+    function selectHabitCategory(categoryId) {
+      const h = ensureHabitsData();
+      if (!h.categories.some(c => c.id === categoryId)) return;
+      h.selectedId = categoryId;
+      saveData();
+      renderHabits();
+    }
+
     function openGoodsModal(editId) {
       const target = editId ? (appData.goods || []).find(x => x.id === editId) : null;
       const defaultStatus = target ? target.status : (goodsTab === "upcoming" ? "upcoming" : "owned");
@@ -4855,8 +4870,7 @@
           </svg>
         `;
       }
-
-      // 今日の内訳（+10m / -10m 対応）
+      // 今日の内訳（+10m / -10m / 編集 対応）
       const listEl = document.getElementById("habitBreakdownList");
       if (listEl) {
         listEl.innerHTML = h.categories.map(c => {
@@ -4866,9 +4880,10 @@
               <div style="display:flex;align-items:center;gap:8px;min-width:0;">
                 <span style="width:14px;height:14px;border-radius:50%;background:${escapeHtml(c.color)};flex-shrink:0;"></span>
                 <strong style="white-space:nowrap;">${escapeHtml(c.name)}</strong>
-                <span style="margin-left:4px;font-variant-numeric:tabular-nums;">${hours}h</span>
+                <span style="margin-left:4px;font-variant-numeric:tabular-nums;">${hours}h (${Number(c.minutes || 0)}m)</span>
               </div>
               <div style="display:inline-flex;gap:5px;">
+                <button type="button" class="habit-step-btn" onclick="openHabitMinutesEditModal('${c.id}')">編集</button>
                 <button type="button" class="habit-step-btn" onclick="addHabitMinutes('${c.id}', 10)">⊕ 10m</button>
                 <button type="button" class="habit-step-btn" onclick="addHabitMinutes('${c.id}', -10)">⊖ 10m</button>
               </div>
@@ -4876,12 +4891,86 @@
           `;
         }).join("");
       }
+    }
 
-      const homeHabitEl = document.getElementById("homeStatHabit");
-      if (homeHabitEl) {
-        homeHabitEl.textContent = (totalMin / 60).toFixed(1) + "h";
+    function addHabitMinutes(categoryId, deltaMinutes) {
+      const h = ensureHabitsData();
+      const target = h.categories.find(c => c.id === categoryId);
+      if (!target) return;
+      target.minutes = Math.max(0, Number(target.minutes || 0) + Number(deltaMinutes || 0));
+      saveData();
+      renderHabits();
+    }
+
+    function openHabitMinutesEditModal(categoryId) {
+      const h = ensureHabitsData();
+      const target = h.categories.find(c => c.id === categoryId);
+      if (!target) return;
+      const curMin = Math.max(0, Number(target.minutes || 0));
+      const hours = Math.floor(curMin / 60);
+      const mins = curMin % 60;
+
+      openModal(`${target.name} の時間を編集`, `
+        <div class="form-group">
+          <label class="form-label">時間・分</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <input id="mHabitHours" type="number" min="0" max="999" class="form-input" value="${hours}" placeholder="時間">
+              <div style="font-size:11px;color:var(--text-dark-sub);margin-top:3px;">時間</div>
+            </div>
+            <div>
+              <input id="mHabitMins" type="number" min="0" max="59" class="form-input" value="${mins}" placeholder="分">
+              <div style="font-size:11px;color:var(--text-dark-sub);margin-top:3px;">分（0〜59）</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">または合計（分）で直接入力</label>
+          <input id="mHabitTotalMins" type="number" min="0" max="99999" class="form-input" value="${curMin}">
+        </div>
+        <button class="btn btn-dark" style="width:100%;" onclick="submitHabitMinutesEditModal('${escapeHtml(categoryId)}')">保存する</button>
+      `);
+
+      const hEl = document.getElementById("mHabitHours");
+      const mEl = document.getElementById("mHabitMins");
+      const tEl = document.getElementById("mHabitTotalMins");
+      const syncFromHM = () => {
+        const hh = Math.max(0, parseInt(hEl.value || "0", 10) || 0);
+        const mm = Math.max(0, Math.min(59, parseInt(mEl.value || "0", 10) || 0));
+        tEl.value = String(hh * 60 + mm);
+      };
+      const syncFromTotal = () => {
+        const tt = Math.max(0, parseInt(tEl.value || "0", 10) || 0);
+        hEl.value = String(Math.floor(tt / 60));
+        mEl.value = String(tt % 60);
+      };
+      if (hEl && mEl && tEl) {
+        hEl.addEventListener("input", syncFromHM);
+        mEl.addEventListener("input", syncFromHM);
+        tEl.addEventListener("input", syncFromTotal);
       }
-      updateTimerDisplay();
+    }
+
+    function submitHabitMinutesEditModal(categoryId) {
+      const h = ensureHabitsData();
+      const target = h.categories.find(c => c.id === categoryId);
+      if (!target) return;
+      const totalEl = document.getElementById("mHabitTotalMins");
+      const hEl = document.getElementById("mHabitHours");
+      const mEl = document.getElementById("mHabitMins");
+      let totalMins = 0;
+      if (totalEl && totalEl.value !== "") {
+        totalMins = Math.max(0, parseInt(totalEl.value, 10) || 0);
+      } else {
+        const hh = Math.max(0, parseInt(hEl?.value || "0", 10) || 0);
+        const mm = Math.max(0, Math.min(59, parseInt(mEl?.value || "0", 10) || 0));
+        totalMins = hh * 60 + mm;
+      }
+      target.minutes = totalMins;
+      saveData();
+      closeModal();
+      renderHabits();
+      showToast(`「${target.name}」を ${totalMins}分 に更新しました`);
     }
 
     function renderPlanView(h) {
