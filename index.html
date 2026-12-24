@@ -3420,7 +3420,7 @@
       el.innerHTML = list.map(g => {
         const oshiName = getOshiNameById(g.oshiId);
         return `
-          <div class="item-card">
+          <div class="item-card" style="cursor:pointer;" onclick="openGoodsDetailModal('${g.id}')">
             <div class="item-thumb">
               ${g.image ? `<img src="${g.image}" alt="${escapeHtml(g.name)}">` : placeholderImgSvg()}
             </div>
@@ -3431,7 +3431,8 @@
               <div class="tag-list">
                 ${(g.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
               </div>
-              <div class="item-actions">
+              <div class="item-actions" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-dark btn-sm" onclick="openGoodsModal('${g.id}')">編集</button>
                 ${g.status === "upcoming"
                   ? `<button class="btn btn-dark btn-sm" onclick="toggleGoodsStatus('${g.id}', 'owned')">所持済に移動</button>`
                   : `<button class="btn btn-outline btn-sm" onclick="toggleGoodsStatus('${g.id}', 'upcoming')">発売予定へ</button>`
@@ -3442,6 +3443,40 @@
           </div>
         `;
       }).join("");
+    }
+
+    function openGoodsDetailModal(id) {
+      const g = (appData.goods || []).find(x => x.id === id);
+      if (!g) return showToast("グッズが見つかりません");
+      const oshiName = getOshiNameById(g.oshiId);
+      const statusLabel = g.status === "upcoming" ? "発売予定" : "所持済";
+      const nextStatus = g.status === "upcoming" ? "owned" : "upcoming";
+      const nextStatusLabel = g.status === "upcoming" ? "所持済に移動" : "発売予定へ";
+
+      openModal(g.name || "グッズ詳細", `
+        <div style="width:100%;max-height:240px;border-radius:14px;background:#EED9B5;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px;">
+          ${g.image
+            ? `<img src="${g.image}" alt="${escapeHtml(g.name)}" style="width:100%;max-height:240px;object-fit:contain;display:block;background:#1A050A;">`
+            : placeholderImgSvg()
+          }
+        </div>
+        <div style="font-size:13px;line-height:1.9;margin-bottom:10px;">
+          <div><strong>推し：</strong>${escapeHtml(oshiName)}</div>
+          <div><strong>シリーズ・イベント名：</strong>${escapeHtml(g.series || "未設定")}</div>
+          <div><strong>状態：</strong><span class="tag" style="vertical-align:middle;">${escapeHtml(statusLabel)}</span></div>
+          ${g.releaseDate ? `<div><strong>発売日：</strong>${escapeHtml(g.releaseDate)}</div>` : ""}
+        </div>
+        ${(g.tags || []).length ? `
+          <div class="tag-list" style="margin-bottom:14px;">
+            ${(g.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
+          </div>
+        ` : ""}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-dark btn-sm" style="flex:1;" onclick="openGoodsModal('${g.id}')">編集</button>
+          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="toggleGoodsStatus('${g.id}', '${nextStatus}');openGoodsDetailModal('${g.id}')">${nextStatusLabel}</button>
+          <button type="button" class="btn btn-rose btn-sm" onclick="closeModal();deleteGoods('${g.id}')">削除</button>
+        </div>
+      `);
     }
 
     function toggleGoodsStatus(id, next) {
@@ -4348,44 +4383,22 @@
       return appData.habits;
     }
 
-    function setHabitMode(mode) {
-      const h = ensureHabitsData();
-      h.mode = mode;
-      saveData();
-      renderHabits();
-    }
-
-    function selectHabitCategory(id) {
-      const h = ensureHabitsData();
-      h.selectedId = id;
-      saveData();
-      renderHabits();
-    }
-
-    function addHabitMinutes(id, mins) {
-      const h = ensureHabitsData();
-      const target = h.categories.find(c => c.id === id);
-      if (!target) return;
-      target.minutes = Math.max(0, Number(target.minutes || 0) + mins);
-      saveData();
-      renderHabits();
-      showToast(`${target.name}を ${mins >= 0 ? "+" : ""}${mins}分 調整しました`);
-    }
-
-    function openGoodsModal() {
-      const defaultStatus = goodsTab === "upcoming" ? "upcoming" : "owned";
-      openModal("グッズを追加", `
+    function openGoodsModal(editId) {
+      const target = editId ? (appData.goods || []).find(x => x.id === editId) : null;
+      const defaultStatus = target ? target.status : (goodsTab === "upcoming" ? "upcoming" : "owned");
+      const defaultOshiId = target ? target.oshiId : goodsFilterOshiId;
+      openModal(target ? "グッズを編集" : "グッズを追加", `
         <div class="form-group">
           <label class="form-label">推し</label>
-          <select id="mGoodsOshi" class="form-select">${oshiOptionsHtml(goodsFilterOshiId)}</select>
+          <select id="mGoodsOshi" class="form-select">${oshiOptionsHtml(defaultOshiId)}</select>
         </div>
         <div class="form-group">
           <label class="form-label">グッズ名</label>
-          <input id="mGoodsName" class="form-input" placeholder="例: 冬限定アクリルスタンド">
+          <input id="mGoodsName" class="form-input" value="${target ? escapeHtml(target.name || "") : ""}" placeholder="例: 冬限定アクリルスタンド">
         </div>
         <div class="form-group">
           <label class="form-label">シリーズ・イベント名</label>
-          <input id="mGoodsSeries" class="form-input" placeholder="例: Winter Collection">
+          <input id="mGoodsSeries" class="form-input" value="${target ? escapeHtml(target.series || "") : ""}" placeholder="例: Winter Collection">
         </div>
         <div class="form-group">
           <label class="form-label">状態</label>
@@ -4396,17 +4409,23 @@
         </div>
         <div id="mGoodsReleaseGroup" class="form-group" style="display:${defaultStatus === "upcoming" ? "block" : "none"};">
           <label class="form-label">発売日</label>
-          <input id="mGoodsRelease" type="date" class="form-input">
+          <input id="mGoodsRelease" type="date" class="form-input" value="${target ? escapeHtml(target.releaseDate || "") : ""}">
         </div>
         <div class="form-group">
           <label class="form-label">タグ（カンマ区切り）</label>
-          <input id="mGoodsTags" class="form-input" placeholder="例: アクスタ, 限定">
+          <input id="mGoodsTags" class="form-input" value="${target && Array.isArray(target.tags) ? escapeHtml(target.tags.join(", ")) : ""}" placeholder="例: アクスタ, 限定">
         </div>
         <div class="form-group">
           <label class="form-label">画像（任意）</label>
           <input id="mGoodsFile" type="file" accept="image/*" class="form-input">
+          ${target && target.image ? `
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:700;cursor:pointer;">
+              <input id="mGoodsRemoveImg" type="checkbox">
+              現在の画像を削除する
+            </label>
+          ` : ""}
         </div>
-        <button class="btn btn-dark" style="width:100%;" onclick="submitGoodsModal()">保存する</button>
+        <button class="btn btn-dark" style="width:100%;" onclick="submitGoodsModal('${editId || ""}')">${target ? "更新する" : "保存する"}</button>
       `);
     }
 
@@ -4416,7 +4435,7 @@
       if (group) group.style.display = status === "upcoming" ? "block" : "none";
     }
 
-    async function submitGoodsModal() {
+    async function submitGoodsModal(editId) {
       const oshiId = document.getElementById("mGoodsOshi")?.value || "";
       const name = (document.getElementById("mGoodsName")?.value || "").trim();
       if (!name) return showToast("グッズ名を入力してください");
@@ -4425,7 +4444,26 @@
       const releaseDate = status === "upcoming" ? (document.getElementById("mGoodsRelease")?.value || "") : "";
       const tags = (document.getElementById("mGoodsTags")?.value || "").split(",").map(s => s.trim()).filter(Boolean);
       const file = document.getElementById("mGoodsFile")?.files?.[0];
+      const removeImg = Boolean(document.getElementById("mGoodsRemoveImg")?.checked);
       const image = file ? await readAndCompressImage(file) : "";
+
+      if (editId) {
+        const target = (appData.goods || []).find(x => x.id === editId);
+        if (!target) return;
+        target.oshiId = oshiId;
+        target.name = name;
+        target.series = series;
+        target.status = status;
+        target.releaseDate = releaseDate;
+        target.tags = tags;
+        if (removeImg) target.image = "";
+        else if (image) target.image = image;
+        saveData();
+        closeModal();
+        renderGoods();
+        showToast("グッズを更新しました");
+        return;
+      }
 
       appData.goods.push({ id: uid("g"), oshiId, name, series, status, releaseDate, tags, image });
       saveData();
