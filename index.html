@@ -1793,43 +1793,76 @@
             <div style="font-weight:800;font-size:13px;margin-bottom:4px;">ホーム画面の背景画像</div>
             <div style="font-size:12px;color:var(--text-dark-sub);margin-bottom:8px;">端末内の画像をアップロードして背景に設定できます（自動保存）。</div>
             <div style="display:flex;align-items:center;gap:10px;">
-              <div id="customizeBgImagePreview" style="width:52px;height:52px;border-radius:12px;background:#FFF5E2;border:1px solid rgba(42,17,21,0.14);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <span style="font-size:10px;color:var(--text-dark-sub);font-weight:700;">なし</span>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <label class="btn btn-dark btn-sm" style="margin:0;">
-                  背景画像を選択
-                  <input id="customizeBgImageInput" type="file" accept="image/*" style="display:none;" onchange="uploadBgImage(this)">
-                </label>
-                <button type="button" id="customizeBgImageResetBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetBgImage()">画像を外す</button>
-              </div>
+            <div id="customizeBgImagePreview" style="width:52px;height:52px;border-radius:12px;background:#FFF5E2;border:1px solid rgba(42,17,21,0.14);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span style="font-size:10px;color:var(--text-dark-sub);font-weight:700;">なし</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <label class="btn btn-dark btn-sm" style="margin:0;">
+                背景画像を選択
+                <input type="file" accept="image/*" style="display:none;" onchange="uploadBgImage(this)">
+              </label>
+              <button type="button" id="customizeBgImageResetBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetBgImage()">外す</button>
             </div>
           </div>
         </div>
         <div class="cream-card" style="margin-bottom:12px;">
-          <div style="font-weight:800;margin-bottom:4px;">フォント設定</div>
-          <div style="font-size:12px;color:var(--text-dark-sub);margin-bottom:10px;">端末内のフォントファイル（.ttf / .otf / .woff / .woff2）をアップロードしてアプリ全体に適用できます。</div>
-          <div id="customizeFontStatus" style="font-size:13px;font-weight:700;margin-bottom:10px;padding:8px 10px;border-radius:10px;background:var(--card-cream-soft);">
-            現在のフォント：デフォルト
-          </div>
+          <div style="font-weight:800;margin-bottom:4px;">フォント変更</div>
+          <div id="customizeFontStatus" style="font-size:12px;color:var(--text-dark-sub);margin-bottom:10px;">現在のフォント：デフォルト</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <label class="btn btn-dark btn-sm" style="margin:0;">
               フォントをアップロード
-              <input id="customizeFontInput" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" style="display:none;" onchange="uploadCustomFont(this)">
+              <input type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" style="display:none;" onchange="uploadCustomFont(this)">
             </label>
             <button type="button" class="btn btn-outline btn-sm" onclick="resetCustomFont()">デフォルトに戻す</button>
           </div>
         </div>
-        <div class="cream-card">
+        <div class="cream-card" style="margin-bottom:12px;">
           <div style="font-weight:800;margin-bottom:4px;">ホーム画面のタイル画像変更</div>
-          <div style="font-size:12px;color:var(--text-dark-sub);margin-bottom:10px;">端末内の画像をアップロードして各アイコンを変更できます（自動保存）。</div>
+          <div style="font-size:12px;color:var(--text-dark-sub);margin-bottom:8px;">各タイルの画像・色を個別に設定できます（自動保存）。</div>
           <div id="customizeTileList"></div>
         </div>
-        <div class="cream-card" style="margin-top:12px;">
-          <div style="font-weight:800;margin-bottom:4px;">下部メニューバーのカスタマイズ</div>
-          <div style="font-size:12px;color:var(--text-dark-sub);margin-bottom:10px;">各ボタンの名前とリンク先（アプリ内の画面 or 任意のURL）を自由に変更できます。</div>
+        <div class="cream-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-weight:800;">下部メニューバーのカスタマイズ</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetBottomNavItems()">リセット</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-dark-sub);margin-bottom:8px;">4つのボタンの表示名とリンク先（画面IDまたはURL）を設定できます。</div>
           <div id="customizeBottomNavList"></div>
-          <button type="button" class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;" onclick="resetBottomNavItems()">デフォルトに戻す</button>
+        </div>
+      </section>
+
+      <!-- 9. 統計・分析・レポート -->
+      <section id="screen-stats" class="screen">
+        <div class="stats-period-title" style="margin-top:2px;">今月</div>
+        <div class="stats-big-card" onclick="openStatsDetail('expense')">
+          <div style="font-size:13px;font-weight:700;color:var(--text-dark-sub);">支出合計</div>
+          <div id="statsMonthExpense" style="font-size:28px;font-weight:800;margin-top:4px;">¥0</div>
+        </div>
+        <div class="stats-two-col">
+          <div class="stats-sub-card" onclick="openStatsDetail('habit')">
+            <div style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">総習慣時間</div>
+            <div id="statsMonthHabit" style="font-size:22px;font-weight:800;margin-top:4px;">0.0h</div>
+          </div>
+          <div class="stats-sub-card" onclick="openStatsDetail('plan')">
+            <div style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">計画達成率</div>
+            <div id="statsMonthPlan" style="font-size:22px;font-weight:800;margin-top:4px;">0%</div>
+          </div>
+        </div>
+
+        <div class="stats-period-title">今年（年初来）</div>
+        <div class="stats-big-card" onclick="openStatsDetail('expense')">
+          <div style="font-size:13px;font-weight:700;color:var(--text-dark-sub);">支出合計</div>
+          <div id="statsYearExpense" style="font-size:28px;font-weight:800;margin-top:4px;">¥0</div>
+        </div>
+        <div class="stats-two-col">
+          <div class="stats-sub-card" onclick="openStatsDetail('habit')">
+            <div style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">総習慣時間</div>
+            <div id="statsYearHabit" style="font-size:22px;font-weight:800;margin-top:4px;">0.0h</div>
+          </div>
+          <div class="stats-sub-card" onclick="openStatsDetail('plan')">
+            <div style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">計画達成率</div>
+            <div id="statsYearPlan" style="font-size:22px;font-weight:800;margin-top:4px;">0%</div>
+          </div>
         </div>
       </section>
 
@@ -2463,6 +2496,7 @@
       if (screen === "notifications") renderNotifications();
       if (screen === "settings") renderSettings();
     }
+
     let statsDetailType = "habit";
 
     function getReferenceToday() {
