@@ -6157,6 +6157,25 @@
             <span>使用容量</span>
             <span style="text-align:right;">${escapeHtml(formatStorageSize(usedBytes))} / ${escapeHtml(quotaLabel)}（${escapeHtml(usagePctText)}）</span>
           </div>
+          <div style="width:100%;height:8px;border-radius:999px;background:rgba(42,17,21,0.14);overflow:hidden;margin-bottom:8px;">
+            <div style="width:${usagePct.toFixed(1)}%;height:100%;border-radius:999px;background:${usagePct >= 90 ? "var(--accent-rose)" : "var(--bg-dark)"};"></div>
+          </div>
+          <details>
+            <summary style="font-size:12px;font-weight:700;color:var(--text-dark-sub);cursor:pointer;user-select:none;">内訳を見る</summary>
+            <div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--card-cream-soft);display:flex;flex-direction:column;gap:6px;">
+              ${breakdown.map(item => {
+                const ratio = usedBytes > 0 ? Math.min(100, (item.bytes / usedBytes) * 100) : 0;
+                const ratioText = ratio < 0.1 && item.bytes > 0 ? "<0.1%" : `${ratio.toFixed(1)}%`;
+                return `
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+                    <span style="font-weight:700;">${escapeHtml(item.label)}</span>
+                    <span style="color:var(--text-dark-sub);font-variant-numeric:tabular-nums;white-space:nowrap;">${escapeHtml(formatStorageSize(item.bytes))}（${escapeHtml(ratioText)}）</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </details>
+        </div>
         <div class="settings-item" style="flex-wrap:wrap;gap:8px;">
           <span>テーマカラー</span>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
