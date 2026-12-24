@@ -4813,10 +4813,13 @@
       const weekday = dt.getDay(); // 0:日, 1:月, ... 6:土
       return ensureCalendarEvents()
         .filter(e => {
+          const excluded = Array.isArray(e.excludedDates) ? e.excludedDates : [];
+          if (excluded.includes(dateStr)) return false;
           if (e.date === dateStr) return true;
           const repeat = e.repeat || { type: "none", days: [] };
           if (!repeat || repeat.type === "none") return false;
           if (e.date && dateStr < e.date) return false;
+          if (e.repeatUntil && dateStr > e.repeatUntil) return false;
           if (repeat.type === "daily") return true;
           if (repeat.type === "weekly") {
             const days = Array.isArray(repeat.days) ? repeat.days.map(Number) : [];
@@ -5130,7 +5133,7 @@
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-dark" style="flex:1;" onclick="submitCalEventModal('${editId || ""}')">保存する</button>
-          ${ev ? `<button class="btn btn-rose" onclick="deleteCalEvent('${ev.id}')">削除</button>` : ""}
+          ${ev ? `<button class="btn btn-rose" onclick="openCalDeleteScopeModal('${ev.id}')">削除</button>` : ""}
         </div>
       `);
     }
@@ -5246,7 +5249,68 @@
       showToast("予定を削除しました");
     }
 
-    // 通知一覧
+    function openCalDeleteScopeModal(id) {
+      const ev = ensureCalendarEvents().find(x => x.id === id);
+      if (!ev) return;
+      const repeat = ev.repeat || { type: "none", days: [] };
+      const isRepeating = repeat && repeat.type && repeat.type !== "none";
+      if (!isRepeating) {
+        deleteCalEvent(id);
+        return;
+      }
+
+      openModal("繰り返し予定の削除", `
+        <div style="font-size:13px;color:var(--text-dark-sub);margin-bottom:14px;line-height:1.6;">
+          「<strong>${escapeHtml(ev.title)}</strong>」の削除範囲を選択してください。
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn btn-outline" style="width:100%;" onclick="deleteCalEventOccurrence('${id}', '${escapeHtml(calSelectedDate)}')">この予定のみ削除</button>
+          <button type="button" class="btn btn-rose" style="width:100%;" onclick="deleteCalEventFromDate('${id}', '${escapeHtml(calSelectedDate)}')">この先すべて削除</button>
+        </div>
+      `);
+    }
+
+    function deleteCalEventOccurrence(id, targetDate) {
+      const list = ensureCalendarEvents();
+      const ev = list.find(x => x.id === id);
+      if (!ev) return;
+      if (ev.date === targetDate) {
+        const dt = parseDateStr(targetDate);
+        dt.setDate(dt.getDate() + 1);
+        const nextDate = formatDateStr(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+        if (ev.repeat && ev.repeat.type === "daily") {
+          ev.date = nextDate;
+        } else {
+          ev.excludedDates = Array.isArray(ev.excludedDates) ? ev.excludedDates : [];
+          if (!ev.excludedDates.includes(targetDate)) ev.excludedDates.push(targetDate);
+        }
+      } else {
+        ev.excludedDates = Array.isArray(ev.excludedDates) ? ev.excludedDates : [];
+        if (!ev.excludedDates.includes(targetDate)) ev.excludedDates.push(targetDate);
+      }
+      saveData();
+      closeModal();
+      renderCalendar();
+      showToast("この予定のみ削除しました");
+    }
+
+    function deleteCalEventFromDate(id, targetDate) {
+      const list = ensureCalendarEvents();
+      const ev = list.find(x => x.id === id);
+      if (!ev) return;
+      if (!ev.date || targetDate <= ev.date) {
+        appData.calendarEvents = list.filter(x => x.id !== id);
+      } else {
+        const dt = parseDateStr(targetDate);
+        dt.setDate(dt.getDate() - 1);
+        ev.repeatUntil = formatDateStr(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+      }
+      saveData();
+      closeModal();
+      renderCalendar();
+      showToast("この先すべての予定を削除しました");
+    }
+
     function ensureNotificationsData() {
       if (!appData.notifications || typeof appData.notifications !== "object") {
         appData.notifications = createDefaultData().notifications;
