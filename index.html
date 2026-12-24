@@ -2587,6 +2587,7 @@
     }
 
     let statsDetailType = "habit";
+    let statsDetailPeriod = "month";
 
     function getReferenceToday() {
       const now = new Date();
@@ -2607,9 +2608,9 @@
       if (!dateStr || typeof dateStr !== "string") return false;
       return dateStr >= `${year}-01-01` && dateStr <= todayStr;
     }
-
-    function openStatsDetail(type) {
+    function openStatsDetail(type, period = "month") {
       statsDetailType = type;
+      statsDetailPeriod = period === "year" ? "year" : "month";
       navigate("stats-detail");
     }
 
@@ -2699,24 +2700,60 @@
 
       const monthTitle = document.querySelector("#screen-stats .stats-period-title");
       if (monthTitle) monthTitle.textContent = `今月（${monthPrefix}）`;
+
+      const bindCard = (selector, type, period) => {
+        const el = document.querySelector(selector);
+        if (el) el.setAttribute("onclick", `openStatsDetail('${type}', '${period}')`);
+      };
+      const cards = document.querySelectorAll("#screen-stats .stats-big-card");
+      if (cards[0]) cards[0].setAttribute("onclick", "openStatsDetail('expense', 'month')");
+      if (cards[1]) cards[1].setAttribute("onclick", "openStatsDetail('expense', 'year')");
+      const cols = document.querySelectorAll("#screen-stats .stats-two-col");
+      if (cols[0]) {
+        const sub0 = cols[0].querySelectorAll(".stats-sub-card");
+        if (sub0[0]) sub0[0].setAttribute("onclick", "openStatsDetail('habit', 'month')");
+        if (sub0[1]) sub0[1].setAttribute("onclick", "openStatsDetail('plan', 'month')");
+      }
+      if (cols[1]) {
+        const sub1 = cols[1].querySelectorAll(".stats-sub-card");
+        if (sub1[0]) sub1[0].setAttribute("onclick", "openStatsDetail('habit', 'year')");
+        if (sub1[1]) sub1[1].setAttribute("onclick", "openStatsDetail('plan', 'year')");
+      }
+      bindCard("", "", "");
     }
 
     function renderStatsDetail() {
       const wrap = document.getElementById("statsDetailContent");
       if (!wrap) return;
+      const isYear = statsDetailPeriod === "year";
+      const ref = getReferenceToday();
+      const prevYear = ref.year - 1;
+      const comparePrevLabel = isYear ? `${prevYear}年` : "11月";
+      const compareCurrLabel = isYear ? `${ref.year}年` : "12月";
 
       if (statsDetailType === "expense") {
         document.getElementById("headerTitle").textContent = "支出の詳細";
-        const teaAmt = appData.ledger
+        const ledgerAll = Array.isArray(appData.ledger) ? appData.ledger : [];
+        const scopedLedger = isYear
+          ? ledgerAll.filter(r => isInYearToDate(r.date, ref.year, ref.dateStr))
+          : ledgerAll;
+        const targetLedger = scopedLedger.length ? scopedLedger : ledgerAll;
+        const teaAmt = targetLedger
           .filter(r => (r.note || "").includes("紅茶"))
           .reduce((s, r) => s + Number(r.amount || 0), 0);
-        const totalExp = appData.ledger.reduce((s, r) => s + Number(r.amount || 0), 0);
+        const totalExp = targetLedger.reduce((s, r) => s + Number(r.amount || 0), 0);
         const oshiAmt = Math.max(0, totalExp - teaAmt);
         const teaPct = totalExp > 0 ? Math.round((teaAmt / totalExp) * 100) : 0;
         const oshiPct = totalExp > 0 ? 100 - teaPct : 0;
+        const prevYearLedger = ledgerAll.filter(r => typeof r.date === "string" && r.date.startsWith(`${prevYear}-`));
+        const prevTeaAmt = prevYearLedger
+          .filter(r => (r.note || "").includes("紅茶"))
+          .reduce((s, r) => s + Number(r.amount || 0), 0);
+        const prevTotalExp = prevYearLedger.reduce((s, r) => s + Number(r.amount || 0), 0);
+        const prevOshiAmt = Math.max(0, prevTotalExp - prevTeaAmt);
 
         wrap.innerHTML = `
-          <div class="stats-period-title" style="margin-top:2px;">支出</div>
+          <div class="stats-period-title" style="margin-top:2px;">支出${isYear ? `（${ref.year}年）` : ""}</div>
           <div style="display:flex;justify-content:center;margin:10px 0 16px;">
             ${buildDonutSvg([
               { value: teaAmt, color: "#FF5A4E" },
@@ -2737,10 +2774,10 @@
           </div>
           <div class="stats-period-title">比較</div>
           <table class="stats-compare-table">
-            <thead><tr><th></th><th>11月</th><th>12月</th></tr></thead>
+            <thead><tr><th></th><th>${escapeHtml(comparePrevLabel)}</th><th>${escapeHtml(compareCurrLabel)}</th></tr></thead>
             <tbody>
-              <tr><td>紅茶</td><td>〇〇</td><td>¥${teaAmt.toLocaleString()}</td></tr>
-              <tr><td>推し活</td><td>〇〇</td><td>¥${oshiAmt.toLocaleString()}</td></tr>
+              <tr><td>紅茶</td><td>${isYear ? (prevYearLedger.length ? `¥${prevTeaAmt.toLocaleString()}` : "〇〇") : "〇〇"}</td><td>¥${teaAmt.toLocaleString()}</td></tr>
+              <tr><td>推し活</td><td>${isYear ? (prevYearLedger.length ? `¥${prevOshiAmt.toLocaleString()}` : "〇〇") : "〇〇"}</td><td>¥${oshiAmt.toLocaleString()}</td></tr>
             </tbody>
           </table>
         `;
@@ -2750,23 +2787,42 @@
       if (statsDetailType === "plan") {
         document.getElementById("headerTitle").textContent = "計画達成率の詳細";
         const h = ensureHabitsData();
-        const tasks = Object.values(h.plansByDate || {}).flat();
+        const plansByDate = h.plansByDate || {};
+        const planEntries = Object.entries(plansByDate);
+        const scopedTasks = isYear
+          ? planEntries.filter(([d]) => isInYearToDate(d, ref.year, ref.dateStr)).flatMap(([, list]) => list || [])
+          : planEntries.flatMap(([, list]) => list || []);
+        const tasks = scopedTasks.length ? scopedTasks : planEntries.flatMap(([, list]) => list || []);
         const doneCount = tasks.filter(t => t.done).length;
         const undoneCount = Math.max(0, tasks.length - doneCount);
         const rate = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
 
+        const prevYearTasks = planEntries
+          .filter(([d]) => typeof d === "string" && d.startsWith(`${prevYear}-`))
+          .flatMap(([, list]) => list || []);
+        const prevRate = prevYearTasks.length
+          ? Math.round((prevYearTasks.filter(t => t.done).length / prevYearTasks.length) * 100) + "%"
+          : "〇〇";
+
         wrap.innerHTML = `
-          <div class="stats-period-title" style="margin-top:2px;">計画達成率</div>
+          <div class="stats-period-title" style="margin-top:2px;">計画達成率${isYear ? `（${ref.year}年）` : ""}</div>
           <div style="display:flex;justify-content:center;margin:10px 0 16px;">
             ${buildDonutSvg([
               { value: doneCount, color: "#6AB88A" },
               { value: undoneCount, color: "#C5A8E8" }
             ], rate + "%")}
           </div>
-          <div class="cream-card">
+          <div class="cream-card" style="margin-bottom:16px;">
             <div style="font-size:15px;font-weight:800;margin-bottom:6px;">達成内訳</div>
             <div style="font-size:14px;">完了：${doneCount}件 / 未完了：${undoneCount}件（全${tasks.length}件）</div>
           </div>
+          <div class="stats-period-title">比較</div>
+          <table class="stats-compare-table">
+            <thead><tr><th></th><th>${escapeHtml(comparePrevLabel)}</th><th>${escapeHtml(compareCurrLabel)}</th></tr></thead>
+            <tbody>
+              <tr><td>達成率</td><td>${escapeHtml(prevRate)}</td><td>${rate}%</td></tr>
+            </tbody>
+          </table>
         `;
         return;
       }
@@ -2774,16 +2830,28 @@
       // 総習慣時間（添付画像準拠）
       document.getElementById("headerTitle").textContent = "総習慣時間";
       const h = ensureHabitsData();
-      const totalMin = h.categories.reduce((s, c) => s + Number(c.minutes || 0), 0);
+      const logs = Array.isArray(h.logs) ? h.logs : [];
+      const yearLogs = logs.filter(l => isInYearToDate(l.date, ref.year, ref.dateStr));
+      const prevYearLogs = logs.filter(l => typeof l.date === "string" && l.date.startsWith(`${prevYear}-`));
+      const catMinutes = h.categories.map(c => {
+        if (isYear && yearLogs.length) {
+          const sum = yearLogs
+            .filter(l => l.categoryId === c.id)
+            .reduce((s, l) => s + Number(l.minutes || 0), 0);
+          return { ...c, minutes: sum };
+        }
+        return c;
+      });
+      const totalMin = catMinutes.reduce((s, c) => s + Number(c.minutes || 0), 0);
       const totalH = (totalMin / 60).toFixed(1).replace(/\.0$/, "") + "h";
 
       wrap.innerHTML = `
-        <div class="stats-period-title" style="margin-top:2px;">総習慣時間</div>
+        <div class="stats-period-title" style="margin-top:2px;">総習慣時間${isYear ? `（${ref.year}年）` : ""}</div>
         <div style="display:flex;justify-content:center;margin:10px 0 16px;">
-          ${buildDonutSvg(h.categories.map(c => ({ value: Number(c.minutes || 0), color: c.color })), totalH)}
+          ${buildDonutSvg(catMinutes.map(c => ({ value: Number(c.minutes || 0), color: c.color })), totalH)}
         </div>
         <div style="font-size:18px;font-weight:700;margin-bottom:16px;">
-          ${h.categories.map(c => {
+          ${catMinutes.map(c => {
             const pct = totalMin > 0 ? Math.round((Number(c.minutes || 0) / totalMin) * 100) : 0;
             const hrs = (Number(c.minutes || 0) / 60).toFixed(1);
             return `
@@ -2798,15 +2866,21 @@
         </div>
         <div class="stats-period-title">比較</div>
         <table class="stats-compare-table">
-          <thead><tr><th></th><th>11月</th><th>12月</th></tr></thead>
+          <thead><tr><th></th><th>${escapeHtml(comparePrevLabel)}</th><th>${escapeHtml(compareCurrLabel)}</th></tr></thead>
           <tbody>
-            ${h.categories.map(c => `
+            ${catMinutes.map(c => {
+              const prevMin = prevYearLogs
+                .filter(l => l.categoryId === c.id)
+                .reduce((s, l) => s + Number(l.minutes || 0), 0);
+              const prevText = isYear && prevYearLogs.length ? `${(prevMin / 60).toFixed(1)}h` : "〇〇";
+              return `
               <tr>
                 <td>${escapeHtml(c.name)}</td>
-                <td>〇〇</td>
+                <td>${escapeHtml(prevText)}</td>
                 <td>${(Number(c.minutes || 0) / 60).toFixed(1)}h</td>
               </tr>
-            `).join("")}
+            `;
+            }).join("")}
           </tbody>
         </table>
       `;
@@ -4077,8 +4151,14 @@
         todoEl.innerHTML = todos.length ? todos.map(t => `
           <div class="todo-row">
             <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodo('${t.id}')">
-            <span class="${t.done ? "todo-done" : ""}" style="flex:1;font-size:14px;font-weight:700;">${escapeHtml(t.text)}</span>
-            <button type="button" class="habit-mini-btn" style="color:#B02A37;border-color:#B02A37;" onclick="deleteTodo('${t.id}')">削除</button>
+            <div style="flex:1;min-width:0;">
+              <div class="${t.done ? "todo-done" : ""}" style="font-size:14px;font-weight:700;">${escapeHtml(t.text)}</div>
+              ${t.date ? `<div style="font-size:11px;color:var(--text-dark-sub);margin-top:2px;">${escapeHtml(t.date)}</div>` : ""}
+            </div>
+            <div style="display:inline-flex;gap:4px;flex-shrink:0;">
+              <button type="button" class="habit-mini-btn" onclick="openTodoEditModal('${t.id}')">編集</button>
+              <button type="button" class="habit-mini-btn" style="color:#B02A37;border-color:#B02A37;" onclick="deleteTodo('${t.id}')">削除</button>
+            </div>
           </div>
         `).join("") : `<div class="empty-msg">ToDoはありません</div>`;
       }
@@ -4095,7 +4175,10 @@
               </div>
               <div style="font-size:13px;white-space:pre-wrap;">${escapeHtml(m.text || "")}</div>
             </div>
-            <button type="button" class="habit-mini-btn" style="color:#B02A37;border-color:#B02A37;" onclick="deleteMemo('${m.id}')">削除</button>
+            <div style="display:inline-flex;gap:4px;flex-shrink:0;">
+              <button type="button" class="habit-mini-btn" onclick="openMemoEditModal('${m.id}')">編集</button>
+              <button type="button" class="habit-mini-btn" style="color:#B02A37;border-color:#B02A37;" onclick="deleteMemo('${m.id}')">削除</button>
+            </div>
           </div>
         `).join("") : `<div class="empty-msg">メモはありません</div>`;
       }
@@ -4141,6 +4224,42 @@
       showToast("ToDoを削除しました");
     }
 
+    function openTodoEditModal(id) {
+      const t = (appData.todos || []).find(x => x.id === id);
+      if (!t) return showToast("ToDoが見つかりません");
+      openModal("ToDoを編集", `
+        <div class="form-group">
+          <label class="form-label">内容</label>
+          <input id="mTodoText" class="form-input" value="${escapeHtml(t.text || "")}" placeholder="ToDoを入力...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">日付</label>
+          <input id="mTodoDate" type="date" class="form-input" value="${escapeHtml(t.date || "2026-12-24")}">
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+          <input id="mTodoDone" type="checkbox" ${t.done ? "checked" : ""}>
+          <label for="mTodoDone" class="form-label" style="margin:0;">完了にする</label>
+        </div>
+        <button class="btn btn-dark" style="width:100%;" onclick="submitTodoEditModal('${id}')">更新する</button>
+      `);
+    }
+
+    function submitTodoEditModal(id) {
+      const t = (appData.todos || []).find(x => x.id === id);
+      if (!t) return;
+      const text = (document.getElementById("mTodoText")?.value || "").trim();
+      if (!text) return showToast("ToDoを入力してください");
+      const date = (document.getElementById("mTodoDate")?.value || "").trim() || t.date || "2026-12-24";
+      const done = Boolean(document.getElementById("mTodoDone")?.checked);
+      t.text = text;
+      t.date = date;
+      t.done = done;
+      saveData();
+      closeModal();
+      renderTodo();
+      showToast("ToDoを更新しました");
+    }
+
     function addMemo() {
       const tag = (document.getElementById("memoTagInput")?.value || "").trim() || "メモ";
       const date = document.getElementById("memoDateInput")?.value || "2026-12-24";
@@ -4172,6 +4291,42 @@
       saveData();
       renderTodo();
       showToast("メモを削除しました");
+    }
+
+    function openMemoEditModal(id) {
+      const m = (appData.memos || []).find(x => x.id === id);
+      if (!m) return showToast("メモが見つかりません");
+      openModal("メモを編集", `
+        <div class="form-group">
+          <label class="form-label">タグ</label>
+          <input id="mMemoTag" class="form-input" value="${escapeHtml(m.tag || "")}" placeholder="例: 推し活 / 買い物">
+        </div>
+        <div class="form-group">
+          <label class="form-label">日付</label>
+          <input id="mMemoDate" type="date" class="form-input" value="${escapeHtml(m.date || "2026-12-24")}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">本文</label>
+          <textarea id="mMemoText" class="form-textarea" placeholder="メモを書く...">${escapeHtml(m.text || "")}</textarea>
+        </div>
+        <button class="btn btn-dark" style="width:100%;" onclick="submitMemoEditModal('${id}')">更新する</button>
+      `);
+    }
+
+    function submitMemoEditModal(id) {
+      const m = (appData.memos || []).find(x => x.id === id);
+      if (!m) return;
+      const tag = (document.getElementById("mMemoTag")?.value || "").trim() || "メモ";
+      const date = (document.getElementById("mMemoDate")?.value || "").trim() || m.date || "2026-12-24";
+      const text = (document.getElementById("mMemoText")?.value || "").trim();
+      if (!text) return showToast("メモを入力してください");
+      m.tag = tag;
+      m.date = date;
+      m.text = text;
+      saveData();
+      closeModal();
+      renderTodo();
+      showToast("メモを更新しました");
     }
 
     function openModal(title, bodyHtml) {
