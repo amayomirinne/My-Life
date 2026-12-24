@@ -3556,7 +3556,8 @@
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
             <strong style="font-size:18px;">${escapeHtml(e.name)}</strong>
             <div style="display:flex;gap:6px;flex-shrink:0;">
-              ${e.status === "past" ? `<button type="button" class="btn btn-dark btn-sm" onclick="exportEventPng('${e.id}')">PNG出力</button>` : ""}
+              <button type="button" class="btn btn-dark btn-sm" onclick="openEventModal('${e.id}')">編集</button>
+              ${e.status === "past" ? `<button type="button" class="btn btn-outline btn-sm" onclick="exportEventPng('${e.id}')">PNG出力</button>` : ""}
               <button class="btn btn-rose btn-sm" onclick="deleteEvent('${e.id}')">削除</button>
             </div>
           </div>
@@ -4410,22 +4411,21 @@
     }
 
     function toggleGoodsReleaseField() {
-      const statusEl = document.getElementById("mGoodsStatus");
-      const groupEl = document.getElementById("mGoodsReleaseGroup");
-      if (!statusEl || !groupEl) return;
-      groupEl.style.display = statusEl.value === "upcoming" ? "block" : "none";
+      const status = document.getElementById("mGoodsStatus")?.value;
+      const group = document.getElementById("mGoodsReleaseGroup");
+      if (group) group.style.display = status === "upcoming" ? "block" : "none";
     }
 
     async function submitGoodsModal() {
-      const oshiId = document.getElementById("mGoodsOshi").value;
-      const name = document.getElementById("mGoodsName").value.trim();
+      const oshiId = document.getElementById("mGoodsOshi")?.value || "";
+      const name = (document.getElementById("mGoodsName")?.value || "").trim();
       if (!name) return showToast("グッズ名を入力してください");
-      const series = document.getElementById("mGoodsSeries").value.trim();
-      const status = document.getElementById("mGoodsStatus").value;
-      const releaseDate = status === "upcoming" ? document.getElementById("mGoodsRelease").value : "";
-      const tags = document.getElementById("mGoodsTags").value.split(",").map(s => s.trim()).filter(Boolean);
-      const file = document.getElementById("mGoodsFile").files[0];
-      const image = await readAndCompressImage(file);
+      const series = (document.getElementById("mGoodsSeries")?.value || "").trim();
+      const status = document.getElementById("mGoodsStatus")?.value || "owned";
+      const releaseDate = status === "upcoming" ? (document.getElementById("mGoodsRelease")?.value || "") : "";
+      const tags = (document.getElementById("mGoodsTags")?.value || "").split(",").map(s => s.trim()).filter(Boolean);
+      const file = document.getElementById("mGoodsFile")?.files?.[0];
+      const image = file ? await readAndCompressImage(file) : "";
 
       appData.goods.push({ id: uid("g"), oshiId, name, series, status, releaseDate, tags, image });
       saveData();
@@ -4434,16 +4434,18 @@
       showToast("グッズを追加しました");
     }
 
-    function openEventModal() {
-      const isPast = eventTab === "past";
-      openModal("イベントを追加", `
+    function openEventModal(editId) {
+      const target = editId ? (appData.events || []).find(x => x.id === editId) : null;
+      const isPast = target ? target.status === "past" : (eventTab === "past");
+      const defaultOshiId = target ? target.oshiId : eventsFilterOshiId;
+      openModal(target ? "イベントを編集" : "イベントを追加", `
         <div class="form-group">
           <label class="form-label">推し</label>
-          <select id="mEventOshi" class="form-select">${oshiOptionsHtml(eventsFilterOshiId)}</select>
+          <select id="mEventOshi" class="form-select">${oshiOptionsHtml(defaultOshiId)}</select>
         </div>
         <div class="form-group">
           <label class="form-label">イベント名</label>
-          <input id="mEventName" class="form-input" placeholder="例: 1st Solo Live">
+          <input id="mEventName" class="form-input" value="${target ? escapeHtml(target.name || "") : ""}" placeholder="例: 1st Solo Live">
         </div>
         <div class="form-group">
           <label class="form-label">区分</label>
@@ -4454,33 +4456,39 @@
         </div>
         <div class="form-group">
           <label class="form-label">開催日</label>
-          <input id="mEventDate" type="date" class="form-input">
+          <input id="mEventDate" type="date" class="form-input" value="${target ? escapeHtml(target.eventDate || "") : ""}">
         </div>
         <div class="form-group">
           <label class="form-label">参加日</label>
-          <input id="mEventAttendDate" type="date" class="form-input">
+          <input id="mEventAttendDate" type="date" class="form-input" value="${target ? escapeHtml(target.attendDate || "") : ""}">
         </div>
         <div class="form-group">
           <label class="form-label">タグ（カンマ区切り）</label>
-          <input id="mEventTags" class="form-input" placeholder="例: ライブ, 現地">
+          <input id="mEventTags" class="form-input" value="${target && Array.isArray(target.tags) ? escapeHtml(target.tags.join(", ")) : ""}" placeholder="例: ライブ, 現地">
         </div>
         <div class="form-group">
           <label class="form-label">買ったもの</label>
-          <input id="mEventBought" class="form-input" placeholder="例: ペンライト、タオル">
+          <input id="mEventBought" class="form-input" value="${target ? escapeHtml(target.bought || "") : ""}" placeholder="例: ペンライト、タオル">
         </div>
         <div class="form-group">
           <label class="form-label">メモ・自由記述</label>
-          <textarea id="mEventMemo" class="form-textarea" placeholder="感想や持ち物など"></textarea>
+          <textarea id="mEventMemo" class="form-textarea" placeholder="感想や持ち物など">${target ? escapeHtml(target.memo || "") : ""}</textarea>
         </div>
         <div class="form-group">
           <label class="form-label">画像（任意）</label>
           <input id="mEventFile" type="file" accept="image/*" class="form-input">
+          ${target && target.image ? `
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:700;cursor:pointer;">
+              <input id="mEventRemoveImg" type="checkbox">
+              現在の画像を削除する
+            </label>
+          ` : ""}
         </div>
-        <button class="btn btn-dark" style="width:100%;" onclick="submitEventModal()">保存する</button>
+        <button class="btn btn-dark" style="width:100%;" onclick="submitEventModal('${editId || ""}')">${target ? "更新する" : "保存する"}</button>
       `);
     }
 
-    async function submitEventModal() {
+    async function submitEventModal(editId) {
       const oshiId = document.getElementById("mEventOshi").value;
       const name = document.getElementById("mEventName").value.trim();
       if (!name) return showToast("イベント名を入力してください");
@@ -4491,7 +4499,29 @@
       const bought = document.getElementById("mEventBought").value.trim();
       const memo = document.getElementById("mEventMemo").value.trim();
       const file = document.getElementById("mEventFile").files[0];
-      const image = await readAndCompressImage(file);
+      const removeImg = Boolean(document.getElementById("mEventRemoveImg")?.checked);
+      const image = file ? await readAndCompressImage(file) : "";
+
+      if (editId) {
+        const target = (appData.events || []).find(x => x.id === editId);
+        if (!target) return;
+        target.oshiId = oshiId;
+        target.name = name;
+        target.status = status;
+        target.eventDate = eventDate;
+        target.attendDate = attendDate;
+        target.tags = tags;
+        target.bought = bought;
+        target.memo = memo;
+        if (removeImg) target.image = "";
+        else if (image) target.image = image;
+        saveData();
+        closeModal();
+        if (currentScreen === "event-detail") renderEventDetail();
+        renderEvents();
+        showToast("イベントを更新しました");
+        return;
+      }
 
       appData.events.push({ id: uid("e"), oshiId, name, status, eventDate, attendDate, tags, bought, memo, image });
       saveData();
