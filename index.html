@@ -2108,6 +2108,35 @@
           return d;
         });
       }
+      if (clone.settings && typeof clone.settings === "object") {
+        const s = clone.settings;
+        if (s.bgImage && String(s.bgImage).startsWith("data:")) {
+          const bgMediaId = s.bgMediaId || "media_customize_bg";
+          putMediaBlob(bgMediaId, s.bgImage);
+          s.bgMediaId = bgMediaId;
+          delete s.bgImage;
+        }
+        if (s.customFont && s.customFont.dataUrl && String(s.customFont.dataUrl).startsWith("data:")) {
+          const fontMediaId = s.customFont.mediaId || "media_customize_font";
+          putMediaBlob(fontMediaId, s.customFont.dataUrl);
+          s.customFont = { name: s.customFont.name || "CustomFont", mediaId: fontMediaId };
+        }
+        if (s.homeTileImages && typeof s.homeTileImages === "object") {
+          const tileMediaIds = { ...(s.homeTileMediaIds || {}) };
+          const nextTileImgs = {};
+          Object.entries(s.homeTileImages).forEach(([key, val]) => {
+            if (val && String(val).startsWith("data:")) {
+              const mid = tileMediaIds[key] || `media_tile_${key}`;
+              putMediaBlob(mid, val);
+              tileMediaIds[key] = mid;
+            } else if (val) {
+              nextTileImgs[key] = val;
+            }
+          });
+          s.homeTileMediaIds = tileMediaIds;
+          s.homeTileImages = nextTileImgs;
+        }
+      }
       return clone;
     }
 
@@ -2121,6 +2150,24 @@
       await Promise.all(pdfTargets.map(async (d) => {
         d.pdfDataUrl = await getMediaBlob(d.pdfMediaId);
       }));
+      const s = appData.settings;
+      if (s && typeof s === "object") {
+        if (!s.bgImage && s.bgMediaId) {
+          s.bgImage = await getMediaBlob(s.bgMediaId);
+        }
+        if (s.customFont && s.customFont.mediaId && !s.customFont.dataUrl) {
+          s.customFont.dataUrl = await getMediaBlob(s.customFont.mediaId);
+        }
+        if (s.homeTileMediaIds && typeof s.homeTileMediaIds === "object") {
+          s.homeTileImages = s.homeTileImages || {};
+          await Promise.all(Object.entries(s.homeTileMediaIds).map(async ([key, mid]) => {
+            if (mid && !s.homeTileImages[key]) {
+              const dataUrl = await getMediaBlob(mid);
+              if (dataUrl) s.homeTileImages[key] = dataUrl;
+            }
+          }));
+        }
+      }
     }
 
     // デフォルトのサンプルデータ
@@ -5858,11 +5905,15 @@
       saveData();
       applyCustomPalette();
       renderHome();
-      showToast("背景画像を設定しました");
+      showToast("背景画像を更新しました");
     }
 
-    function resetBgImage() {
+    async function resetBgImage() {
       const s = ensureSettingsData();
+      if (s.bgMediaId) {
+        await deleteMediaBlob(s.bgMediaId);
+        delete s.bgMediaId;
+      }
       s.bgImage = "";
       saveData();
       applyCustomPalette();
@@ -6214,8 +6265,12 @@
       img.src = cropState.src;
     }
 
-    function resetHomeTileImage(tileKey) {
+    async function resetHomeTileImage(tileKey) {
       const s = ensureSettingsData();
+      if (s.homeTileMediaIds && s.homeTileMediaIds[tileKey]) {
+        await deleteMediaBlob(s.homeTileMediaIds[tileKey]);
+        delete s.homeTileMediaIds[tileKey];
+      }
       delete s.homeTileImages[tileKey];
       saveData();
       renderCustomize();
@@ -6555,6 +6610,10 @@
     applyCustomFont();
     applyCustomPalette();
     hydrateMediaFromIdb().then(() => {
+      applyCustomFont();
+      applyCustomPalette();
+      renderHome();
+      if (currentScreen === "customize") renderCustomize();
       if (currentScreen === "album") renderAlbum(albumFilterOshiId, "albumGrid");
       if (currentScreen === "album_all") renderAlbum(null, "albumAllGrid");
     });
