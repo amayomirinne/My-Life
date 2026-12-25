@@ -1443,7 +1443,7 @@
 
           <div class="home-tile-wrap" onclick="navigate('oshi')">
             <span class="home-tile-label">推し活</span>
-            <div class="home-tile">
+            <div class="home-tile highlight">
               <svg width="60" height="60" viewBox="0 0 24 24" fill="#F49AA7" stroke="none"><path d="M12 20.5s-7.5-4.7-9.2-9C1.5 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.6 1.2-1.5 2.8-2.6 4.8-2.6 3.6 0 5.7 3.5 4.4 7-1.7 4.3-9.2 9-9.2 9z"/></svg>
             </div>
           </div>
@@ -1477,6 +1477,177 @@
           </div>
         </div>
       </section>
+
+      <!-- 6. カレンダー -->
+      <section id="screen-calendar" class="screen">
+        <div class="cream-card" style="margin-bottom:12px;">
+          <div class="cal-header-row">
+            <button type="button" class="cal-nav-btn" aria-label="前月" onclick="changeCalMonth(-1)">‹</button>
+            <strong id="calMonthTitle" style="font-size:16px;">2026年 12月</strong>
+            <button type="button" class="cal-nav-btn" aria-label="翌月" onclick="changeCalMonth(1)">›</button>
+          </div>
+          <div class="tab-bar" style="margin-bottom:10px;">
+            <button id="tabCalMonth" type="button" class="tab-btn active" onclick="setCalView('month')">月</button>
+            <button id="tabCalWeek" type="button" class="tab-btn" onclick="setCalView('week')">週</button>
+            <button id="tabCalDay" type="button" class="tab-btn" onclick="setCalView('day')">日</button>
+          </div>
+          <div id="calendarViewContainer"></div>
+        </div>
+
+        <div id="calSelectedCard" class="cream-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong id="calSelectedTitle" style="font-size:15px;">12月21日の予定</strong>
+            <button type="button" class="btn btn-dark btn-sm" onclick="openCalEventModal()">+ 予定を追加</button>
+          </div>
+          <div id="calSelectedBody"></div>
+        </div>
+      </section>
+
+      <!-- 7. アルバム（全体） -->
+      <section id="screen-album_all" class="screen">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--text-light-dim);font-weight:600;">すべてのアルバム</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" id="albumAllViewTileBtn" class="btn btn-cream btn-sm" onclick="setAlbumViewMode('tile')">タイル</button>
+            <button type="button" id="albumAllViewListBtn" class="btn btn-outline btn-sm" style="color:var(--text-light);border-color:rgba(252,239,212,0.5);" onclick="setAlbumViewMode('list')">リスト</button>
+            <button type="button" class="btn btn-cream btn-sm" onclick="openAlbumModal()">+ 画像を追加</button>
+          </div>
+        </div>
+        <div id="albumAllGrid" class="album-grid"></div>
+      </section>
+
+      <!-- 8. 作品・創作管理（画像準拠＋階層ファイル・メモ・執筆） -->
+      <section id="screen-creation" class="screen">
+        <div class="creation-search-bar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B444A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="creationSearchInput" class="home-search-input" placeholder="ファイル名・メモ・本文を検索" oninput="renderCreation()">
+        </div>
+
+        <div id="creationBreadcrumb" class="creation-breadcrumb"></div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <button type="button" class="btn btn-cream btn-sm" onclick="openCreationFolderModal()">+ ファイル作成</button>
+          <button type="button" class="btn btn-cream btn-sm" onclick="openCreationDocModal('memo')">+ メモ作成</button>
+          <button type="button" class="btn btn-rose btn-sm" onclick="openCreationDocModal('writing')">+ 執筆作成</button>
+          <label class="btn btn-cream btn-sm" style="margin:0;">
+            + PDFをアップロード
+            <input id="creationPdfInput" type="file" accept="application/pdf,.pdf" style="display:none;" onchange="uploadCreationPdf(this)">
+          </label>
+        </div>
+
+        <div id="creationFoldersGrid" class="creation-grid" style="margin-bottom:14px;"></div>
+        <div id="creationDocsList"></div>
+      </section>
+
+      <!-- 8-1. 作品・創作管理 執筆／メモエディタ -->
+      <section id="screen-creation-editor" class="screen">
+        <div id="creationEditorContent"></div>
+      </section>
+
+      <!-- 8-3. ゲーム -->
+      <section id="screen-game" class="screen">
+        <div class="tab-bar" style="flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          <button id="gameTabHeart" type="button" class="tab-btn active" style="flex:1 1 30%;font-size:12px;padding:7px 8px;" onclick="setGameMode('heart')">💖 ハート</button>
+          <button id="gameTab2048" type="button" class="tab-btn" style="flex:1 1 30%;font-size:12px;padding:7px 8px;" onclick="setGameMode('2048')">🔢 2048</button>
+          <button id="gameTabSolitaire" type="button" class="tab-btn" style="flex:1 1 30%;font-size:12px;padding:7px 8px;" onclick="setGameMode('solitaire')">🃏 ソリティア</button>
+          <button id="gameTabMatch3" type="button" class="tab-btn" style="flex:1 1 46%;font-size:12px;padding:7px 8px;" onclick="setGameMode('match3')">💎 3マッチ</button>
+          <button id="gameTabBlock" type="button" class="tab-btn" style="flex:1 1 46%;font-size:12px;padding:7px 8px;" onclick="setGameMode('block')">🧱 ブロック</button>
+        </div>
+
+        <div id="gameHeartPanel" class="cream-card" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:17px;">🎮️ ハートキャッチ</strong>
+              <div style="font-size:12px;color:var(--text-dark-sub);">20秒間でハートをタップしてスコアを稼ごう！</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div id="gameScoreLabel" style="font-size:18px;font-weight:800;">0 pt</div>
+              <div id="gameTimeLabel" style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">残り 20.0s</div>
+            </div>
+          </div>
+          <div id="gameArena" style="position:relative;width:100%;height:320px;border-radius:16px;background:linear-gradient(180deg,#FFF5E2 0%,#F2DFBA 100%);border:2px solid rgba(42,17,21,0.16);overflow:hidden;margin-bottom:12px;touch-action:manipulation;">
+            <div id="gameTarget" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;cursor:pointer;user-select:none;transition:transform 0.08s;" onclick="hitGameTarget()">💖</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <button id="gameStartBtn" type="button" class="btn btn-dark" style="flex:1;" onclick="startMiniGame()">スタート</button>
+            <div id="gameBestLabel" style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">ベスト: 0 pt</div>
+          </div>
+        </div>
+
+        <div id="game2048Panel" class="cream-card" style="display:none;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:17px;">🔢 2048</strong>
+              <div style="font-size:12px;color:var(--text-dark-sub);">スワイプまたはボタンで数字を合体！</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div id="g2048Score" style="font-size:17px;font-weight:800;">0 pt</div>
+              <div id="g2048Best" style="font-size:11px;font-weight:700;color:var(--text-dark-sub);">ベスト: 0</div>
+            </div>
+          </div>
+          <div id="g2048Board" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#4A0816;padding:10px;border-radius:16px;margin-bottom:10px;touch-action:none;"></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:210px;margin:0 auto 10px;">
+            <div></div>
+            <button type="button" class="btn btn-dark btn-sm" onclick="move2048('up')">↑</button>
+            <div></div>
+            <button type="button" class="btn btn-dark btn-sm" onclick="move2048('left')">←</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="move2048('down')">↓</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="move2048('right')">→</button>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="init2048Game()">リセット</button>
+        </div>
+
+        <div id="gameSolitairePanel" class="cream-card" style="display:none;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:17px;">🃏 ソリティア</strong>
+              <div id="solStatus" style="font-size:12px;color:var(--text-dark-sub);">山札を引いてAからKへ組もう</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="initSolitaireGame()">新規</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="solStockBtn" type="button" class="btn btn-dark btn-sm" style="border-radius:10px;min-width:64px;height:68px;" onclick="drawSolitaireStock()">山札<br><span id="solStockCount">0</span></button>
+              <div id="solWasteSlot" style="flex:1;min-height:68px;border-radius:10px;background:#FFF5E2;border:1.5px dashed rgba(42,17,21,0.25);display:flex;align-items:center;justify-content:center;"></div>
+            </div>
+            <div id="solFoundations" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;"></div>
+          </div>
+          <div id="solTableau" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;"></div>
+          <div style="font-size:11px;color:var(--text-dark-sub);">※ 場札タップで組札/移動先へ自動送りを試行、または選択→移動先タップ</div>
+        </div>
+
+        <div id="gameMatch3Panel" class="cream-card" style="display:none;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:17px;">💎 3マッチパズル</strong>
+              <div style="font-size:12px;color:var(--text-dark-sub);">隣り合う宝石をタップして3つ揃えよう</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div id="m3Score" style="font-size:17px;font-weight:800;">0 pt</div>
+              <div id="m3Moves" style="font-size:11px;font-weight:700;color:var(--text-dark-sub);">残り 25手</div>
+            </div>
+          </div>
+          <div id="m3Board" style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;background:#FFF5E2;padding:8px;border-radius:14px;border:1.5px solid rgba(42,17,21,0.16);margin-bottom:10px;"></div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="initMatch3Game()">リセット</button>
+        </div>
+
+        <div id="gameBlockPanel" class="cream-card" style="display:none;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:17px;">🧱 ブロックパズル</strong>
+              <div style="font-size:12px;color:var(--text-dark-sub);">ブロックを選んで盤面に配置、縦横1列で消去！</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div id="blkScore" style="font-size:17px;font-weight:800;">0 pt</div>
+              <div id="blkBest" style="font-size:11px;font-weight:700;color:var(--text-dark-sub);">ベスト: 0</div>
+            </div>
+          </div>
+          <div id="blkBoard" style="display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#4A0816;padding:8px;border-radius:14px;margin-bottom:10px;"></div>
+          <div id="blkTray" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;"></div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="initBlockGame()">リセット</button>
+        </div>
+      </section>
+
       <!-- 8-4. 料理・レシピ -->
       <section id="screen-recipe" class="screen">
         <div class="creation-search-bar">
@@ -1497,16 +1668,147 @@
       <section id="screen-travel" class="screen">
         <div class="creation-search-bar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B444A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="travelSearchInput" class="home-search-input" placeholder="行き先・タイトル・メモを検索" oninput="renderTravels()">
+          <input id="travelSearchInput" class="home-search-input" placeholder="タイトル・行き先・メモを検索" oninput="renderTravels()">
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
           <div class="tab-bar" style="margin-bottom:0;flex:1;">
-            <button id="travelTabUpcoming" type="button" class="tab-btn active" onclick="setTravelTab('upcoming')">予定</button>
-            <button id="travelTabPast" type="button" class="tab-btn" onclick="setTravelTab('past')">思い出</button>
+            <button id="travelTabPlanned" type="button" class="tab-btn active" onclick="setTravelTab('planned')">予定</button>
+            <button id="travelTabMemory" type="button" class="tab-btn" onclick="setTravelTab('memory')">思い出</button>
           </div>
-          <button type="button" class="btn btn-cream btn-sm" onclick="openTravelModal()">+ 記録を追加</button>
+          <button type="button" class="btn btn-cream btn-sm" onclick="openTravelModal()">+ 記録追加</button>
         </div>
         <div id="travelList" class="item-list"></div>
+      </section>
+
+      <!-- 8-2. カスタマイズ -->
+      <section id="screen-customize" class="screen">
+        <div class="cream-card" style="margin-bottom:12px;">
+          <div style="font-weight:800;margin-bottom:10px;">テーマカラー・表示設定</div>
+          <div class="toggle-row">
+            <span style="font-size:14px;font-weight:700;">ホーム検索バーを表示</span>
+            <button type="button" id="customizeSearchSwitch" class="switch on" onclick="toggleCustomizeSearch()"></button>
+          </div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(42,17,21,0.14);">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <div style="background:var(--card-cream-soft);border-radius:12px;padding:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:13px;font-weight:700;">
+                  <span>背景色</span>
+                  <input id="customizeBgColor" type="color" value="#4A0816" onchange="syncColorCodeInput('bgColor', this.value)" style="width:36px;height:28px;border:none;background:transparent;cursor:pointer;padding:0;">
+                </div>
+                <input id="customizeBgColorCode" type="text" class="form-input" value="#4A0816" placeholder="#4A0816" maxlength="7" style="padding:6px 8px;font-size:12px;font-family:monospace;" onchange="setCustomPaletteColor('bgColor', this.value)">
+              </div>
+              <div style="background:var(--card-cream-soft);border-radius:12px;padding:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:13px;font-weight:700;">
+                  <span>タイル色</span>
+                  <input id="customizeTileColor" type="color" value="#FCEFD4" onchange="syncColorCodeInput('tileColor', this.value)" style="width:36px;height:28px;border:none;background:transparent;cursor:pointer;padding:0;">
+                </div>
+                <input id="customizeTileColorCode" type="text" class="form-input" value="#FCEFD4" placeholder="#FCEFD4" maxlength="7" style="padding:6px 8px;font-size:12px;font-family:monospace;" onchange="setCustomPaletteColor('tileColor', this.value)">
+              </div>
+              <div style="background:var(--card-cream-soft);border-radius:12px;padding:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:13px;font-weight:700;">
+                  <span>文字色（背景側）</span>
+                  <input id="customizeTextColor" type="color" value="#FFF8EB" onchange="syncColorCodeInput('textColor', this.value)" style="width:36px;height:28px;border:none;background:transparent;cursor:pointer;padding:0;">
+                </div>
+                <input id="customizeTextColorCode" type="text" class="form-input" value="#FFF8EB" placeholder="#FFF8EB" maxlength="7" style="padding:6px 8px;font-size:12px;font-family:monospace;" onchange="setCustomPaletteColor('textColor', this.value)">
+              </div>
+              <div style="background:var(--card-cream-soft);border-radius:12px;padding:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:13px;font-weight:700;">
+                  <span>文字色（カード側）</span>
+                  <input id="customizeCardTextColor" type="color" value="#2A1115" onchange="syncColorCodeInput('cardTextColor', this.value)" style="width:36px;height:28px;border:none;background:transparent;cursor:pointer;padding:0;">
+                </div>
+                <input id="customizeCardTextColorCode" type="text" class="form-input" value="#2A1115" placeholder="#2A1115" maxlength="7" style="padding:6px 8px;font-size:12px;font-family:monospace;" onchange="setCustomPaletteColor('cardTextColor', this.value)">
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="resetCustomPaletteColors()">背景色・タイル色・文字色をデフォルトに戻す</button>
+          </div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(42,17,21,0.14);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-weight:800;font-size:13px;">タイルの透明度（不透明度）</span>
+              <span id="customizeTileOpacityLabel" style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">100%</span>
+            </div>
+            <input id="customizeTileOpacity" type="range" min="10" max="100" step="5" value="100" class="crop-slider" oninput="setHomeTileOpacity(this.value)">
+            <div style="font-size:11px;color:var(--text-dark-sub);margin-top:4px;">値を下げると背景色や背景画像が透けて見えます。</div>
+          </div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(42,17,21,0.14);">
+            <div style="font-weight:800;font-size:13px;margin-bottom:4px;">ホーム画面の背景画像</div>
+            <div style="font-size:12px;color:var(--text-dark-sub);margin-bottom:8px;">端末内の画像をアップロードして背景に設定できます（自動保存）。</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+            <div id="customizeBgImagePreview" style="width:52px;height:52px;border-radius:12px;background:#FFF5E2;border:1px solid rgba(42,17,21,0.14);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <span style="font-size:10px;color:var(--text-dark-sub);font-weight:700;">なし</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <label class="btn btn-dark btn-sm" style="margin:0;">
+                背景画像を選択
+                <input type="file" accept="image/*" style="display:none;" onchange="uploadBgImage(this)">
+              </label>
+              <button type="button" id="customizeBgImageResetBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetBgImage()">外す</button>
+            </div>
+          </div>
+        </div>
+        <div class="cream-card" style="margin-bottom:12px;">
+          <div style="font-weight:800;margin-bottom:4px;">フォント変更</div>
+          <div id="customizeFontStatus" style="font-size:12px;color:var(--text-dark-sub);margin-bottom:10px;">現在のフォント：デフォルト</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="btn btn-dark btn-sm" style="margin:0;">
+              フォントをアップロード
+              <input type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" style="display:none;" onchange="uploadCustomFont(this)">
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetCustomFont()">デフォルトに戻す</button>
+          </div>
+        </div>
+        <div class="cream-card" style="margin-bottom:12px;">
+          <div style="font-weight:800;margin-bottom:4px;">ホーム画面のタイル画像変更</div>
+          <div style="font-size:12px;color:var(--text-dark-sub);margin-bottom:8px;">各タイルの画像・色を個別に設定できます（自動保存）。</div>
+          <div id="customizeTileList"></div>
+        </div>
+        <div class="cream-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-weight:800;">下部メニューバーのカスタマイズ</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetBottomNavItems()">リセット</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-dark-sub);margin-bottom:8px;">4つのボタンの表示名とリンク先（画面IDまたはURL）を設定できます。</div>
+          <div id="customizeBottomNavList"></div>
+        </div>
+      </section>
+
+      <!-- 9. 統計・分析・レポート -->
+      <section id="screen-stats" class="screen">
+        <div class="stats-period-title" style="margin-top:2px;">今月</div>
+        <div class="stats-big-card" onclick="openStatsDetail('expense')">
+          <div style="font-size:13px;font-weight:700;color:var(--text-dark-sub);">支出合計</div>
+          <div id="statsMonthExpense" style="font-size:28px;font-weight:800;margin-top:4px;">¥0</div>
+        </div>
+        <div class="stats-two-col">
+          <div class="stats-sub-card" onclick="openStatsDetail('habit')">
+            <div style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">総習慣時間</div>
+            <div id="statsMonthHabit" style="font-size:22px;font-weight:800;margin-top:4px;">0.0h</div>
+          </div>
+          <div class="stats-sub-card" onclick="openStatsDetail('plan')">
+            <div style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">計画達成率</div>
+            <div id="statsMonthPlan" style="font-size:22px;font-weight:800;margin-top:4px;">0%</div>
+          </div>
+        </div>
+
+        <div class="stats-period-title">今年（年初来）</div>
+        <div class="stats-big-card" onclick="openStatsDetail('expense')">
+          <div style="font-size:13px;font-weight:700;color:var(--text-dark-sub);">支出合計</div>
+          <div id="statsYearExpense" style="font-size:28px;font-weight:800;margin-top:4px;">¥0</div>
+        </div>
+        <div class="stats-two-col">
+          <div class="stats-sub-card" onclick="openStatsDetail('habit')">
+            <div style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">総習慣時間</div>
+            <div id="statsYearHabit" style="font-size:22px;font-weight:800;margin-top:4px;">0.0h</div>
+          </div>
+          <div class="stats-sub-card" onclick="openStatsDetail('plan')">
+            <div style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">計画達成率</div>
+            <div id="statsYearPlan" style="font-size:22px;font-weight:800;margin-top:4px;">0%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9-1. 統計・分析 詳細画面 -->
+      <section id="screen-stats-detail" class="screen">
+        <div id="statsDetailContent"></div>
       </section>
 
       <!-- 11. 通知一覧 -->
@@ -6111,7 +6413,7 @@
     }
 
     // 旅行・お出かけ
-    let travelTab = "upcoming";
+    let travelTab = "planned";
 
     function ensureTravelsData() {
       if (!Array.isArray(appData.travels)) {
@@ -6122,11 +6424,11 @@
     }
 
     function setTravelTab(tab) {
-      travelTab = tab === "past" ? "past" : "upcoming";
-      const upBtn = document.getElementById("travelTabUpcoming");
-      const pastBtn = document.getElementById("travelTabPast");
-      if (upBtn) upBtn.classList.toggle("active", travelTab === "upcoming");
-      if (pastBtn) pastBtn.classList.toggle("active", travelTab === "past");
+      travelTab = tab === "memory" ? "memory" : "planned";
+      const pBtn = document.getElementById("travelTabPlanned");
+      const mBtn = document.getElementById("travelTabMemory");
+      if (pBtn) pBtn.classList.toggle("active", travelTab === "planned");
+      if (mBtn) mBtn.classList.toggle("active", travelTab === "memory");
       renderTravels();
     }
 
@@ -6137,24 +6439,23 @@
       const q = (document.getElementById("travelSearchInput")?.value || "").trim().toLowerCase();
 
       const filtered = travels.filter(t => {
-        const status = t.status === "past" ? "past" : "upcoming";
+        const status = t.status === "memory" ? "memory" : "planned";
         if (status !== travelTab) return false;
         if (!q) return true;
-        const hay = `${t.title || ""} ${t.destination || ""} ${t.memo || ""} ${(t.packing || []).map(p => p.text).join(" ")}`.toLowerCase();
+        const checklistText = (t.checklist || []).map(c => c.text || "").join(" ");
+        const hay = `${t.title || ""} ${t.destination || ""} ${t.memo || ""} ${checklistText}`.toLowerCase();
         return hay.includes(q);
       });
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-msg">${travelTab === "past" ? "思い出の記録はまだありません" : "旅行・お出かけの予定はありません"}</div>`;
+        listEl.innerHTML = `<div class="empty-msg">記録がありません。「+ 記録追加」から作成できます</div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map(t => {
-        const packing = Array.isArray(t.packing) ? t.packing : [];
-        const doneCnt = packing.filter(p => p.done).length;
-        const dateLabel = t.startDate
-          ? (t.endDate && t.endDate !== t.startDate ? `${t.startDate} 〜 ${t.endDate}` : t.startDate)
-          : "日程未設定";
+        const checklist = Array.isArray(t.checklist) ? t.checklist : [];
+        const doneCount = checklist.filter(c => c.done).length;
+        const dateRange = [t.startDate, t.endDate].filter(Boolean).join(" 〜 ");
         return `
           <div class="item-card" style="cursor:pointer;" onclick="openTravelDetailModal('${t.id}')">
             <div class="item-thumb">
@@ -6162,14 +6463,14 @@
             </div>
             <div class="item-body">
               <div class="item-title">${escapeHtml(t.title)}</div>
-              <div class="item-sub">${escapeHtml(t.destination || "行き先未設定")} ・ ${escapeHtml(dateLabel)}</div>
+              <div class="item-sub">${escapeHtml(t.destination || "行き先未設定")}${dateRange ? ` ・ ${escapeHtml(dateRange)}` : ""}</div>
               <div class="tag-list">
-                ${t.budget ? `<span class="tag">¥${Number(t.budget).toLocaleString()}</span>` : ""}
-                ${packing.length ? `<span class="tag tag-cream">持ち物 ${doneCnt}/${packing.length}</span>` : ""}
+                ${t.cost ? `<span class="tag">¥${Number(t.cost).toLocaleString()}</span>` : ""}
+                ${checklist.length ? `<span class="tag tag-cream">持ち物 ${doneCount}/${checklist.length}</span>` : ""}
               </div>
               <div class="item-actions" onclick="event.stopPropagation()">
                 <button type="button" class="btn btn-dark btn-sm" onclick="openTravelModal('${t.id}')">編集</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="toggleTravelStatus('${t.id}')">${travelTab === "upcoming" ? "思い出へ" : "予定へ"}</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleTravelStatus('${t.id}')">${(t.status || "planned") === "planned" ? "思い出へ" : "予定へ"}</button>
                 <button type="button" class="btn btn-rose btn-sm" onclick="deleteTravel('${t.id}')">削除</button>
               </div>
             </div>
@@ -6178,13 +6479,27 @@
       }).join("");
     }
 
+    function parseChecklistLines(raw, existingChecklist) {
+      const lines = String(raw || "")
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const existingMap = new Map((existingChecklist || []).map(c => [c.text, Boolean(c.done)]));
+      return lines.map(text => ({
+        id: uid("chk"),
+        text,
+        done: existingMap.has(text) ? existingMap.get(text) : false
+      }));
+    }
+
     function openTravelModal(editId) {
       const travels = ensureTravelsData();
       const target = editId ? travels.find(t => t.id === editId) : null;
-      const defaultStatus = target ? (target.status || "upcoming") : travelTab;
-      const packingText = target && Array.isArray(target.packing)
-        ? target.packing.map(p => p.text).join("\n")
+      const status = target ? (target.status || "planned") : travelTab;
+      const checklistText = target && Array.isArray(target.checklist)
+        ? target.checklist.map(c => c.text).join("\n")
         : "";
+
       openModal(target ? "旅行・お出かけを編集" : "旅行・お出かけを追加", `
         <div class="form-group">
           <label class="form-label">タイトル</label>
@@ -6193,6 +6508,13 @@
         <div class="form-group">
           <label class="form-label">行き先</label>
           <input id="mTravelDest" class="form-input" value="${target ? escapeHtml(target.destination || "") : ""}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">区分</label>
+          <select id="mTravelStatus" class="form-select">
+            <option value="planned" ${status === "planned" ? "selected" : ""}>予定</option>
+            <option value="memory" ${status === "memory" ? "selected" : ""}>思い出</option>
+          </select>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div class="form-group">
@@ -6204,26 +6526,17 @@
             <input id="mTravelEnd" type="date" class="form-input" value="${target ? escapeHtml(target.endDate || "") : ""}">
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="form-group">
-            <label class="form-label">区分</label>
-            <select id="mTravelStatus" class="form-select">
-              <option value="upcoming" ${defaultStatus === "upcoming" ? "selected" : ""}>予定</option>
-              <option value="past" ${defaultStatus === "past" ? "selected" : ""}>思い出</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">予算・費用（円）</label>
-            <input id="mTravelBudget" type="number" min="0" class="form-input" value="${target && target.budget ? escapeHtml(String(target.budget)) : ""}" placeholder="15000">
-          </div>
+        <div class="form-group">
+          <label class="form-label">費用（円）</label>
+          <input id="mTravelCost" type="number" min="0" class="form-input" value="${target && target.cost ? escapeHtml(String(target.cost)) : ""}" placeholder="0">
         </div>
         <div class="form-group">
-          <label class="form-label">持ち物リスト（1行に1つ）</label>
-          <textarea id="mTravelPacking" class="form-textarea" placeholder="例: モバイルバッテリー&#10;常備薬&#10;カメラ">${escapeHtml(packingText)}</textarea>
+          <label class="form-label">持ち物チェックリスト（1行につき1項目）</label>
+          <textarea id="mTravelChecklist" class="form-textarea" placeholder="充電器&#10;常備薬&#10;モバイルバッテリー">${escapeHtml(checklistText)}</textarea>
         </div>
         <div class="form-group">
-          <label class="form-label">メモ・ルート</label>
-          <textarea id="mTravelMemo" class="form-textarea" placeholder="行きたいお店や感想など">${target ? escapeHtml(target.memo || "") : ""}</textarea>
+          <label class="form-label">思い出・メモ</label>
+          <textarea id="mTravelMemo" class="form-textarea" placeholder="旅程や感想など">${target ? escapeHtml(target.memo || "") : ""}</textarea>
         </div>
         <div class="form-group">
           <label class="form-label">写真（任意）</label>
@@ -6243,14 +6556,10 @@
       const title = (document.getElementById("mTravelTitle")?.value || "").trim();
       if (!title) return showToast("タイトルを入力してください");
       const destination = (document.getElementById("mTravelDest")?.value || "").trim();
+      const status = document.getElementById("mTravelStatus")?.value === "memory" ? "memory" : "planned";
       const startDate = document.getElementById("mTravelStart")?.value || "";
-      const endDate = document.getElementById("mTravelEnd")?.value || startDate;
-      const status = document.getElementById("mTravelStatus")?.value || "upcoming";
-      const budget = Number(document.getElementById("mTravelBudget")?.value || 0) || 0;
-      const packingLines = (document.getElementById("mTravelPacking")?.value || "")
-        .split("\n")
-        .map(s => s.trim())
-        .filter(Boolean);
+      const endDate = document.getElementById("mTravelEnd")?.value || "";
+      const cost = Number(document.getElementById("mTravelCost")?.value || 0) || 0;
       const memo = (document.getElementById("mTravelMemo")?.value || "").trim();
       const file = document.getElementById("mTravelFile")?.files?.[0];
       const removeImg = Boolean(document.getElementById("mTravelRemoveImg")?.checked);
@@ -6260,25 +6569,20 @@
       if (editId) {
         const target = travels.find(t => t.id === editId);
         if (!target) return;
-        const prevMap = new Map((target.packing || []).map(p => [p.text, Boolean(p.done)]));
         target.title = title;
         target.destination = destination;
+        target.status = status;
         target.startDate = startDate;
         target.endDate = endDate;
-        target.status = status;
-        target.budget = budget;
-        target.packing = packingLines.map((text, idx) => ({
-          id: `pk_${idx}`,
-          text,
-          done: prevMap.get(text) || false
-        }));
+        target.cost = cost;
+        target.checklist = parseChecklistLines(document.getElementById("mTravelChecklist")?.value || "", target.checklist);
         target.memo = memo;
         if (removeImg) target.image = "";
         else if (image) target.image = image;
         saveData();
         closeModal();
         renderTravels();
-        showToast("旅行記録を更新しました");
+        showToast("旅行・お出かけを更新しました");
         return;
       }
 
@@ -6286,45 +6590,46 @@
         id: uid("trv"),
         title,
         destination,
+        status,
         startDate,
         endDate,
-        status,
-        budget,
-        packing: packingLines.map((text, idx) => ({ id: `pk_${idx}`, text, done: false })),
+        cost,
+        checklist: parseChecklistLines(document.getElementById("mTravelChecklist")?.value || "", []),
         memo,
         image
       });
       saveData();
       closeModal();
       renderTravels();
-      showToast("旅行記録を追加しました");
+      showToast("旅行・お出かけを追加しました");
     }
 
     function openTravelDetailModal(id) {
       const t = ensureTravelsData().find(x => x.id === id);
       if (!t) return showToast("記録が見つかりません");
-      const packing = Array.isArray(t.packing) ? t.packing : [];
-      const dateLabel = t.startDate
-        ? (t.endDate && t.endDate !== t.startDate ? `${t.startDate} 〜 ${t.endDate}` : t.startDate)
-        : "日程未設定";
-      openModal(t.title || "旅行詳細", `
+      const dateRange = [t.startDate, t.endDate].filter(Boolean).join(" 〜 ");
+      const checklist = Array.isArray(t.checklist) ? t.checklist : [];
+
+      openModal(t.title || "旅行・お出かけ詳細", `
         <div style="width:100%;max-height:220px;border-radius:14px;background:#EED9B5;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px;">
           ${t.image ? `<img src="${t.image}" alt="${escapeHtml(t.title)}" style="width:100%;max-height:220px;object-fit:cover;">` : `<span style="font-size:52px;">🧳</span>`}
         </div>
-        <div style="font-size:12px;color:var(--text-dark-sub);margin-bottom:8px;font-weight:700;">
-          ${escapeHtml(t.destination || "行き先未設定")} ／ ${escapeHtml(dateLabel)}${t.budget ? ` ／ ¥${Number(t.budget).toLocaleString()}` : ""}
+        <div style="font-size:13px;line-height:1.8;margin-bottom:10px;">
+          <div><strong>行き先：</strong>${escapeHtml(t.destination || "未設定")}</div>
+          <div><strong>日程：</strong>${escapeHtml(dateRange || "未設定")}</div>
+          <div><strong>費用：</strong>¥${Number(t.cost || 0).toLocaleString()}</div>
         </div>
-        <div style="background:var(--card-cream-soft);border-radius:12px;padding:10px;font-size:13px;margin-bottom:10px;">
-          <strong>持ち物チェック</strong>
-          ${packing.length ? packing.map((p, idx) => `
-            <label style="display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer;">
-              <input type="checkbox" ${p.done ? "checked" : ""} onchange="toggleTravelPacking('${t.id}', ${idx})">
-              <span class="${p.done ? "todo-done" : ""}">${escapeHtml(p.text)}</span>
+        <div style="background:var(--card-cream-soft);border-radius:12px;padding:10px;margin-bottom:10px;">
+          <strong style="font-size:13px;">持ち物チェックリスト</strong>
+          ${checklist.length ? checklist.map(c => `
+            <label class="plan-checklist-row" style="cursor:pointer;">
+              <input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleTravelChecklistItem('${t.id}', '${c.id}')">
+              <span class="${c.done ? "todo-done" : ""}" style="flex:1;font-size:13px;">${escapeHtml(c.text)}</span>
             </label>
-          `).join("") : `<div style="color:var(--text-dark-sub);margin-top:4px;">未登録</div>`}
+          `).join("") : `<div style="font-size:12px;color:var(--text-dark-sub);margin-top:4px;">持ち物はありません</div>`}
         </div>
         <div style="background:var(--card-cream-soft);border-radius:12px;padding:10px;font-size:13px;white-space:pre-wrap;margin-bottom:12px;">
-          <strong>メモ・ルート</strong><br>${escapeHtml(t.memo || "未入力")}
+          <strong>思い出・メモ</strong><br>${escapeHtml(t.memo || "未入力")}
         </div>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-dark btn-sm" style="flex:1;" onclick="openTravelModal('${t.id}')">編集</button>
@@ -6333,29 +6638,31 @@
       `);
     }
 
-    function toggleTravelPacking(id, idx) {
-      const t = ensureTravelsData().find(x => x.id === id);
-      if (!t || !Array.isArray(t.packing) || !t.packing[idx]) return;
-      t.packing[idx].done = !t.packing[idx].done;
+    function toggleTravelChecklistItem(travelId, itemId) {
+      const t = ensureTravelsData().find(x => x.id === travelId);
+      if (!t || !Array.isArray(t.checklist)) return;
+      const item = t.checklist.find(c => c.id === itemId);
+      if (!item) return;
+      item.done = !item.done;
       saveData();
-      openTravelDetailModal(id);
       renderTravels();
+      openTravelDetailModal(travelId);
     }
 
     function toggleTravelStatus(id) {
       const t = ensureTravelsData().find(x => x.id === id);
       if (!t) return;
-      t.status = t.status === "past" ? "upcoming" : "past";
+      t.status = (t.status || "planned") === "planned" ? "memory" : "planned";
       saveData();
       renderTravels();
-      showToast(t.status === "past" ? "思い出に移動しました" : "予定に移動しました");
+      showToast(t.status === "memory" ? "思い出に移動しました" : "予定に移動しました");
     }
 
     function deleteTravel(id) {
       appData.travels = ensureTravelsData().filter(x => x.id !== id);
       saveData();
       renderTravels();
-      showToast("旅行記録を削除しました");
+      showToast("記録を削除しました");
     }
 
     function renderCustomize() {
