@@ -2173,151 +2173,24 @@
     // デフォルトのサンプルデータ
     function createDefaultData() {
       return {
-        oshis: [
-          {
-            id: "o1",
-            name: "ルカ",
-            tags: ["最推し", "歌い手", "2026年"],
-            image: "",
-            createdAt: 1764547200000
-          },
-          {
-            id: "o2",
-            name: "アオイ",
-            tags: ["箱推し", "ゲーム配信"],
-            image: "",
-            createdAt: 1764633600000
-          }
-        ],
+        oshis: [],
         oshiSortMode: "manual",
-        goods: [
-          {
-            id: "g1",
-            oshiId: "o1",
-            name: "冬限定アクリルスタンド",
-            series: "ルカ 1st Solo Live",
-            status: "owned",
-            releaseDate: "2026-11-15",
-            tags: ["アクスタ", "限定"],
-            image: ""
-          },
-          {
-            id: "g2",
-            oshiId: "o1",
-            name: "メモリアル缶バッジBOX",
-            series: "Winter Collection",
-            status: "upcoming",
-            releaseDate: "2027-01-20",
-            tags: ["予約済", "缶バッジ"],
-            image: ""
-          },
-          {
-            id: "g3",
-            oshiId: "o2",
-            name: "公式ファンブック Vol.2",
-            series: "AOI Archive",
-            status: "owned",
-            releaseDate: "2026-10-01",
-            tags: ["書籍"],
-            image: ""
-          }
-        ],
-        events: [
-          {
-            id: "e1",
-            oshiId: "o1",
-            name: "ルカ Winter Live 2026",
-            status: "upcoming",
-            eventDate: "2026-12-27",
-            attendDate: "2026-12-27",
-            tags: ["ライブ", "現地"],
-            bought: "ペンライト・マフラータオル",
-            memo: "開演1時間前に物販列へ並ぶ予定。双眼鏡を忘れない！",
-            image: ""
-          },
-          {
-            id: "e2",
-            oshiId: "o2",
-            name: "アオイ ファンミーティング",
-            status: "past",
-            eventDate: "2026-11-03",
-            attendDate: "2026-11-03",
-            tags: ["ファンミ", "東京"],
-            bought: "クリアファイル・ステッカー",
-            memo: "トークコーナーがとても面白かった。また行きたい！",
-            image: ""
-          }
-        ],
-        albums: [
-          { id: "a1", oshiId: "o1", name: "アクスタ集合写真", image: "" },
-          { id: "a2", oshiId: "o1", name: "ライブ会場の思い出", image: "" },
-          { id: "a3", oshiId: "o2", name: "お気に入りスクショ", image: "" }
-        ],
-        todos: [
-          { id: "t1", text: "ライブのチケット発券する", done: false },
-          { id: "t2", text: "家計簿をCSVに保存", done: true }
-        ],
+        goods: [],
+        events: [],
+        albums: [],
+        todos: [],
         habits: {
           mode: "timer",
-          selectedId: "h_study",
-          categories: [
-            { id: "h_study", name: "勉強", minutes: 12, color: "#FF5A4E" },
-            { id: "h_clean", name: "片付け", minutes: 48, color: "#A45AD4" }
-          ],
+          selectedId: "",
+          categories: [],
           customColors: [],
-          planGoal: "〇〇〇！",
-          planDate: "2026-12-21",
-          plansByDate: {
-            "2026-12-21": [
-              { id: "p1", text: "〇〇〇", done: true },
-              { id: "p2", text: "〇〇〇", done: false },
-              { id: "p3", text: "〇〇〇", done: false },
-              { id: "p4", text: "〇〇〇", done: false },
-              { id: "p5", text: "〇〇〇", done: false },
-              { id: "p6", text: "〇〇〇", done: false }
-            ]
-          }
+          planGoal: "",
+          planDate: formatDateStr(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate()),
+          plansByDate: {}
         },
-        memos: [
-          { id: "m1", tag: "推し活", date: "2026-12-24", syncCalendar: true, text: "1月発売の缶バッジBOXの入金確認を忘れずに。" }
-        ],
-        ledger: [
-          { date: "2026-12-10", amount: 3500, balance: 26500, note: "アクスタ" },
-          { date: "2026-12-18", amount: 1200, balance: 25300, note: "紅茶（アッサム）" },
-          { date: "2026-12-22", amount: 7800, balance: 17500, note: "ライブ遠征費" }
-        ],
-        calendarEvents: [
-          {
-            id: "ce1",
-            title: "推し活グッズ整理・創作プロット",
-            date: "2026-12-21",
-            allDay: false,
-            startTime: "14:00",
-            endTime: "16:00",
-            color: "red",
-            memo: "アクスタの収納ケースを見直す。"
-          },
-          {
-            id: "ce2",
-            title: "My Life 試作版 完成！",
-            date: "2026-12-23",
-            allDay: true,
-            startTime: "",
-            endTime: "",
-            color: "blue",
-            memo: "カレンダー画面を追加して使いやすくする。"
-          },
-          {
-            id: "ce3",
-            title: "ルカ Winter Live 2026",
-            date: "2026-12-27",
-            allDay: false,
-            startTime: "17:00",
-            endTime: "20:00",
-            color: "green",
-            memo: "ペンライトと双眼鏡を忘れずに持っていく！"
-          }
-        ],
+        memos: [],
+        ledger: [],
+        calendarEvents: [],
         calendarCustomColors: [],
         notifications: {
           "ToDo・締切リマインダー": true,
@@ -2329,29 +2202,8 @@
         },
         creation: {
           currentFolderId: null,
-          folders: [
-            { id: "cf_world", parentId: null, name: "世界観", image: "" },
-            { id: "cf_chara", parentId: null, name: "キャラクター集", image: "" },
-            { id: "cf_sub_lore", parentId: "cf_world", name: "設定メモ", image: "" }
-          ],
-          docs: [
-            {
-              id: "cd_1",
-              folderId: "cf_world",
-              type: "memo",
-              title: "舞台設定メモ",
-              body: "夜明けの港町。灯台の光が届く範囲だけ時間がゆっくり流れる。",
-              updatedAt: "2026-12-23"
-            },
-            {
-              id: "cd_2",
-              folderId: "cf_sub_lore",
-              type: "writing",
-              title: "第1話 プロローグ",
-              body: "波の音を聞きながら、手紙の封を切る。そこには小さな鍵が入っていた。",
-              updatedAt: "2026-12-24"
-            }
-          ]
+          folders: [],
+          docs: []
         }
       };
     }
@@ -4522,17 +4374,19 @@
     const HABIT_COLORS = ["#FF5A4E", "#A45AD4", "#6AB88A", "#4E93DF", "#E6A93B"];
 
     function ensureHabitsData() {
-      if (!appData.habits || !Array.isArray(appData.habits.categories) || !appData.habits.categories.length) {
+      if (!appData.habits || !Array.isArray(appData.habits.categories)) {
         appData.habits = createDefaultData().habits;
         saveData();
       }
       if (!appData.habits.mode) appData.habits.mode = "timer";
-      if (!appData.habits.planGoal) appData.habits.planGoal = "〇〇〇！";
+      if (typeof appData.habits.planGoal !== "string") appData.habits.planGoal = "";
       if (!appData.habits.planDate) appData.habits.planDate = "2026-12-21";
       if (!appData.habits.plansByDate) {
         appData.habits.plansByDate = createDefaultData().habits.plansByDate;
       }
-      if (!appData.habits.selectedId || !appData.habits.categories.some(c => c.id === appData.habits.selectedId)) {
+      if (!appData.habits.categories.length) {
+        appData.habits.selectedId = "";
+      } else if (!appData.habits.selectedId || !appData.habits.categories.some(c => c.id === appData.habits.selectedId)) {
         appData.habits.selectedId = appData.habits.categories[0].id;
       }
       return appData.habits;
@@ -5130,25 +4984,26 @@
 
     function renderPlanView(h) {
       const goalEl = document.getElementById("planGoalText");
-      if (goalEl) goalEl.textContent = h.planGoal || "〇〇〇！";
+      if (goalEl) {
+        goalEl.textContent = h.planGoal ? h.planGoal : "目標が未設定です";
+        goalEl.style.opacity = h.planGoal ? "1" : "0.55";
+      }
 
       const dt = parseDateStr(h.planDate || "2026-12-21");
       const dateLabel = document.getElementById("planDateLabel");
       if (dateLabel) dateLabel.textContent = `${dt.getMonth() + 1}/${dt.getDate()}`;
 
-      if (!h.plansByDate[h.planDate]) {
-        h.plansByDate[h.planDate] = [
-          { id: uid("p"), text: "〇〇〇", done: false }
-        ];
-      }
-      const tasks = h.plansByDate[h.planDate];
+      const tasks = Array.isArray(h.plansByDate[h.planDate]) ? h.plansByDate[h.planDate] : [];
       const doneCount = tasks.filter(t => t.done).length;
       const progEl = document.getElementById("planProgressLabel");
       if (progEl) progEl.textContent = `${doneCount}/${tasks.length} 完了`;
 
       const listEl = document.getElementById("planChecklist");
       if (listEl) {
-        listEl.innerHTML = tasks.map(t => `
+        if (!tasks.length) {
+          listEl.innerHTML = `<div class="empty-msg" style="padding:12px 4px;">やることはまだありません</div>`;
+        } else {
+          listEl.innerHTML = tasks.map(t => `
           <div class="plan-checklist-row">
             <input type="checkbox" ${t.done ? "checked" : ""} onchange="togglePlanTask('${t.id}')" style="width:18px;height:18px;">
             <span class="${t.done ? "todo-done" : ""}" style="flex:1;">${escapeHtml(t.text)}</span>
@@ -5158,6 +5013,7 @@
             ` : ""}
           </div>
         `).join("");
+        }
       }
 
       const editBtn = document.getElementById("planEditModeBtn");
@@ -5187,7 +5043,7 @@
     function submitPlanGoalModal() {
       const h = ensureHabitsData();
       const val = document.getElementById("mPlanGoal").value.trim();
-      h.planGoal = val || "〇〇〇！";
+      h.planGoal = val;
       saveData();
       closeModal();
       renderHabits();
