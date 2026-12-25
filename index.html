@@ -1444,7 +1444,6 @@
           <div class="home-tile-wrap" onclick="navigate('oshi')">
             <span class="home-tile-label">推し活</span>
             <div class="home-tile highlight">
-              <span class="tile-badge">イチオシ</span>
               <svg width="60" height="60" viewBox="0 0 24 24" fill="#F49AA7" stroke="none"><path d="M12 20.5s-7.5-4.7-9.2-9C1.5 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.6 1.2-1.5 2.8-2.6 4.8-2.6 3.6 0 5.7 3.5 4.4 7-1.7 4.3-9.2 9-9.2 9z"/></svg>
             </div>
           </div>
@@ -2553,10 +2552,6 @@
       const monthTitle = document.querySelector("#screen-stats .stats-period-title");
       if (monthTitle) monthTitle.textContent = `今月（${monthPrefix}）`;
 
-      const bindCard = (selector, type, period) => {
-        const el = document.querySelector(selector);
-        if (el) el.setAttribute("onclick", `openStatsDetail('${type}', '${period}')`);
-      };
       const cards = document.querySelectorAll("#screen-stats .stats-big-card");
       if (cards[0]) cards[0].setAttribute("onclick", "openStatsDetail('expense', 'month')");
       if (cards[1]) cards[1].setAttribute("onclick", "openStatsDetail('expense', 'year')");
@@ -2571,7 +2566,6 @@
         if (sub1[0]) sub1[0].setAttribute("onclick", "openStatsDetail('habit', 'year')");
         if (sub1[1]) sub1[1].setAttribute("onclick", "openStatsDetail('plan', 'year')");
       }
-      bindCard("", "", "");
     }
 
     function renderStatsDetail() {
