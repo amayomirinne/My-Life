@@ -1448,64 +1448,17 @@
             </div>
           </div>
 
-          <div class="home-tile-wrap" onclick="navigate('album_all')">
-            <span class="home-tile-label">アルバム</span>
-            <div class="home-tile">
-              <svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#2A1115" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2" fill="#E6F2F2"/><line x1="12" y1="4" x2="12" y2="20"/><rect x="5" y="7" width="5" height="4" fill="#F4A261" stroke="none"/><rect x="5" y="13" width="5" height="4" fill="#8AB17D" stroke="none"/><rect x="14" y="7" width="5" height="5" fill="#7CA5B8" stroke="none"/><rect x="14" y="14" width="5" height="3" fill="#E9C46A" stroke="none"/></svg>
-            </div>
-          </div>
-
           <div class="home-tile-wrap" onclick="navigate('creation')">
             <span class="home-tile-label">創作・作品管理</span>
             <div class="home-tile">
               <svg width="56" height="56" viewBox="0 0 24 24" fill="#2A1115"><path d="M17.5 3.5l3 3-2.5 2.5-3-3 2.5-2.5zM13.5 7.5l3 3-4.5 9.5-7.5-7.5 9-5z"/><circle cx="10.2" cy="13.8" r="1.3" fill="#FCEFD4"/><line x1="6" y1="18" x2="9.3" y2="14.7" stroke="#FCEFD4" stroke-width="1.4"/></svg>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- 2. 推し活トップ -->
-      <section id="screen-oshi" class="screen">
-        <div class="section-header" style="margin-top:2px;">
-          <h2 class="section-title">推し一覧</h2>
-          <button class="link-btn" onclick="openOshiModal()">+ 推しを追加</button>
-        </div>
-
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <label for="oshiSortSelect" style="font-size:12px;color:var(--text-light-dim);font-weight:700;white-space:nowrap;">並べ替え</label>
-          <select id="oshiSortSelect" class="form-select" style="padding:6px 10px;font-size:12px;" onchange="setOshiSortMode(this.value)">
-            <option value="manual">手動</option>
-            <option value="name_asc">昇順（名前）</option>
-            <option value="name_desc">降順（名前）</option>
-            <option value="created_asc">昇順（追加日）</option>
-            <option value="created_desc">降順（追加日）</option>
-          </select>
-        </div>
-
-        <div id="oshiListRow" class="oshi-scroll"></div>
-
-        <div class="section-header">
-          <h2 class="section-title">推し活メニュー</h2>
-        </div>
-
-        <div class="oshi-menu-row">
-          <div class="oshi-menu-card" onclick="openGoodsScreen(null)">
-            <svg width="46" height="46" viewBox="0 0 24 24" fill="#2A1115"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12h14v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8z"/><path d="M12 8C12 5 9 3.5 7.5 5S9 8 12 8zm0 0c0-3 3-4.5 4.5-3S15 8 12 8z" fill="none" stroke="#2A1115" stroke-width="1.8"/><rect x="10.8" y="8" width="2.4" height="13" fill="#FCEFD4"/></svg>
-            <span>グッズ</span>
-            <span id="oshiGoodsCount" style="font-size:11px;color:var(--text-dark-sub);">0件</span>
-          </div>
-
-          <div class="oshi-menu-card" onclick="openEventsScreen(null)">
-            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#2A1115" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><polygon points="12 10 13.5 13 17 13.5 14.5 15.8 15 19 12 17.3 9 19 9.5 15.8 7 13.5 10.5 13 12 10" fill="#2A1115"/></svg>
-            <span>イベント・記録</span>
-            <span id="oshiEventsCount" style="font-size:11px;color:var(--text-dark-sub);">0件</span>
-          </div>
-
-          <div class="oshi-menu-card full" onclick="openAlbumScreen(null)">
-            <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#2A1115" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2" fill="#E6F2F2"/><line x1="12" y1="4" x2="12" y2="20"/><rect x="5" y="7" width="5" height="4" fill="#F4A261" stroke="none"/><rect x="5" y="13" width="5" height="4" fill="#8AB17D" stroke="none"/><rect x="14" y="7" width="5" height="5" fill="#7CA5B8" stroke="none"/><rect x="14" y="14" width="5" height="3" fill="#E9C46A" stroke="none"/></svg>
-            <div style="text-align:left;">
-              <div style="font-size:16px;font-weight:800;">アルバム</div>
-              <div id="oshiAlbumCount" style="font-size:12px;color:var(--text-dark-sub);">0枚の思い出</div>
+          <div class="home-tile-wrap" onclick="navigate('game')">
+            <span class="home-tile-label">ゲーム</span>
+            <div class="home-tile">
+              <span style="font-size:48px;line-height:1;">🎮️</span>
             </div>
           </div>
         </div>
@@ -1763,6 +1716,110 @@
       <!-- 8-1. 作品・創作管理 執筆／メモエディタ -->
       <section id="screen-creation-editor" class="screen">
         <div id="creationEditorContent"></div>
+      </section>
+
+      <!-- 8-3. ゲーム -->
+      <section id="screen-game" class="screen">
+        <div class="tab-bar" style="flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          <button id="gameTabHeart" type="button" class="tab-btn active" style="flex:1 1 30%;font-size:12px;padding:7px 8px;" onclick="setGameMode('heart')">💖 ハート</button>
+          <button id="gameTab2048" type="button" class="tab-btn" style="flex:1 1 30%;font-size:12px;padding:7px 8px;" onclick="setGameMode('2048')">🔢 2048</button>
+          <button id="gameTabSolitaire" type="button" class="tab-btn" style="flex:1 1 30%;font-size:12px;padding:7px 8px;" onclick="setGameMode('solitaire')">🃏 ソリティア</button>
+          <button id="gameTabMatch3" type="button" class="tab-btn" style="flex:1 1 46%;font-size:12px;padding:7px 8px;" onclick="setGameMode('match3')">💎 3マッチ</button>
+          <button id="gameTabBlock" type="button" class="tab-btn" style="flex:1 1 46%;font-size:12px;padding:7px 8px;" onclick="setGameMode('block')">🧱 ブロック</button>
+        </div>
+
+        <div id="gameHeartPanel" class="cream-card" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:17px;">🎮️ ハートキャッチ</strong>
+              <div style="font-size:12px;color:var(--text-dark-sub);">20秒間でハートをタップしてスコアを稼ごう！</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div id="gameScoreLabel" style="font-size:18px;font-weight:800;">0 pt</div>
+              <div id="gameTimeLabel" style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">残り 20.0s</div>
+            </div>
+          </div>
+          <div id="gameArena" style="position:relative;width:100%;height:320px;border-radius:16px;background:linear-gradient(180deg,#FFF5E2 0%,#F2DFBA 100%);border:2px solid rgba(42,17,21,0.16);overflow:hidden;margin-bottom:12px;touch-action:manipulation;">
+            <div id="gameTarget" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;cursor:pointer;user-select:none;transition:transform 0.08s;" onclick="hitGameTarget()">💖</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <button id="gameStartBtn" type="button" class="btn btn-dark" style="flex:1;" onclick="startMiniGame()">スタート</button>
+            <div id="gameBestLabel" style="font-size:12px;font-weight:700;color:var(--text-dark-sub);">ベスト: 0 pt</div>
+          </div>
+        </div>
+
+        <div id="game2048Panel" class="cream-card" style="display:none;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:17px;">🔢 2048</strong>
+              <div style="font-size:12px;color:var(--text-dark-sub);">スワイプまたはボタンで数字を合体！</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div id="g2048Score" style="font-size:17px;font-weight:800;">0 pt</div>
+              <div id="g2048Best" style="font-size:11px;font-weight:700;color:var(--text-dark-sub);">ベスト: 0</div>
+            </div>
+          </div>
+          <div id="g2048Board" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#4A0816;padding:10px;border-radius:16px;margin-bottom:10px;touch-action:none;"></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:210px;margin:0 auto 10px;">
+            <div></div>
+            <button type="button" class="btn btn-dark btn-sm" onclick="move2048('up')">↑</button>
+            <div></div>
+            <button type="button" class="btn btn-dark btn-sm" onclick="move2048('left')">←</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="move2048('down')">↓</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="move2048('right')">→</button>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="init2048Game()">リセット</button>
+        </div>
+
+        <div id="gameSolitairePanel" class="cream-card" style="display:none;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:17px;">🃏 ソリティア</strong>
+              <div id="solStatus" style="font-size:12px;color:var(--text-dark-sub);">山札を引いてAからKへ組もう</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="initSolitaireGame()">新規</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="solStockBtn" type="button" class="btn btn-dark btn-sm" style="border-radius:10px;min-width:64px;height:68px;" onclick="drawSolitaireStock()">山札<br><span id="solStockCount">0</span></button>
+              <div id="solWasteSlot" style="flex:1;min-height:68px;border-radius:10px;background:#FFF5E2;border:1.5px dashed rgba(42,17,21,0.25);display:flex;align-items:center;justify-content:center;"></div>
+            </div>
+            <div id="solFoundations" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;"></div>
+          </div>
+          <div id="solTableau" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;"></div>
+          <div style="font-size:11px;color:var(--text-dark-sub);">※ 場札タップで組札/移動先へ自動送りを試行、または選択→移動先タップ</div>
+        </div>
+
+        <div id="gameMatch3Panel" class="cream-card" style="display:none;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:17px;">💎 3マッチパズル</strong>
+              <div style="font-size:12px;color:var(--text-dark-sub);">隣り合う宝石をタップして3つ揃えよう</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div id="m3Score" style="font-size:17px;font-weight:800;">0 pt</div>
+              <div id="m3Moves" style="font-size:11px;font-weight:700;color:var(--text-dark-sub);">残り 25手</div>
+            </div>
+          </div>
+          <div id="m3Board" style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;background:#FFF5E2;padding:8px;border-radius:14px;border:1.5px solid rgba(42,17,21,0.16);margin-bottom:10px;"></div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="initMatch3Game()">リセット</button>
+        </div>
+
+        <div id="gameBlockPanel" class="cream-card" style="display:none;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:17px;">🧱 ブロックパズル</strong>
+              <div style="font-size:12px;color:var(--text-dark-sub);">ブロックを選んで盤面に配置、縦横1列で消去！</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div id="blkScore" style="font-size:17px;font-weight:800;">0 pt</div>
+              <div id="blkBest" style="font-size:11px;font-weight:700;color:var(--text-dark-sub);">ベスト: 0</div>
+            </div>
+          </div>
+          <div id="blkBoard" style="display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#4A0816;padding:8px;border-radius:14px;margin-bottom:10px;"></div>
+          <div id="blkTray" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;"></div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="initBlockGame()">リセット</button>
+        </div>
       </section>
 
       <!-- 8-2. カスタマイズ -->
@@ -2366,6 +2423,7 @@
       calendar: "カレンダー",
       creation: "作品・創作管理",
       "creation-editor": "執筆・メモ",
+      game: "ゲーム",
       customize: "カスタマイズ",
       stats: "統計・分析・レポ",
       "stats-detail": "分析・詳細",
@@ -2430,6 +2488,7 @@
       }
       if (screen === "creation") renderCreation();
       if (screen === "creation-editor") renderCreationEditor();
+      if (screen === "game") renderGameScreen();
       if (screen === "customize") renderCustomize();
       if (screen === "stats") renderStats();
       if (screen === "stats-detail") renderStatsDetail();
@@ -6298,7 +6357,8 @@
       { key: "habits", label: "習慣・計画管理" },
       { key: "oshi", label: "推し活" },
       { key: "album_all", label: "アルバム" },
-      { key: "creation", label: "創作・作品管理" }
+      { key: "creation", label: "創作・作品管理" },
+      { key: "game", label: "ゲーム" }
     ];
 
     function renderCustomize() {
@@ -6906,6 +6966,841 @@
       }
 
       showToast("一致する項目が見つかりませんでした");
+    }
+
+    let gameTimerId = null;
+    let gameScore = 0;
+    let gameTimeLeft = 20;
+    let gameRunning = false;
+    let currentGameMode = "heart";
+
+    function setGameMode(mode) {
+      currentGameMode = mode;
+      const map = {
+        heart: { tab: "gameTabHeart", panel: "gameHeartPanel" },
+        "2048": { tab: "gameTab2048", panel: "game2048Panel" },
+        solitaire: { tab: "gameTabSolitaire", panel: "gameSolitairePanel" },
+        match3: { tab: "gameTabMatch3", panel: "gameMatch3Panel" },
+        block: { tab: "gameTabBlock", panel: "gameBlockPanel" }
+      };
+      Object.entries(map).forEach(([k, cfg]) => {
+        const t = document.getElementById(cfg.tab);
+        const p = document.getElementById(cfg.panel);
+        if (t) t.classList.toggle("active", k === mode);
+        if (p) p.style.display = k === mode ? "block" : "none";
+      });
+      if (mode === "heart") renderGameScreen();
+      if (mode === "2048" && !g2048Board.length) init2048Game();
+      if (mode === "solitaire" && !solState.tableau.length) initSolitaireGame();
+      if (mode === "match3" && !m3Grid.length) initMatch3Game();
+      if (mode === "block" && !blkGrid.length) initBlockGame();
+    }
+
+    function getGameBestScore() {
+      const s = ensureSettingsData();
+      return Number(s.gameBestScore || 0);
+    }
+
+    function renderGameScreen() {
+      const scoreEl = document.getElementById("gameScoreLabel");
+      const timeEl = document.getElementById("gameTimeLabel");
+      const bestEl = document.getElementById("gameBestLabel");
+      const btnEl = document.getElementById("gameStartBtn");
+      if (scoreEl) scoreEl.textContent = `${gameScore} pt`;
+      if (timeEl) timeEl.textContent = `残り ${gameTimeLeft.toFixed(1)}s`;
+      if (bestEl) bestEl.textContent = `ベスト: ${getGameBestScore()} pt`;
+      if (btnEl) btnEl.textContent = gameRunning ? "プレイ中..." : "スタート";
+      moveGameTargetRandom();
+    }
+
+    function moveGameTargetRandom() {
+      const arena = document.getElementById("gameArena");
+      const target = document.getElementById("gameTarget");
+      if (!arena || !target) return;
+      const maxX = Math.max(24, arena.clientWidth - 68);
+      const maxY = Math.max(24, arena.clientHeight - 68);
+      const x = Math.floor(Math.random() * maxX) + 12;
+      const y = Math.floor(Math.random() * maxY) + 12;
+      target.style.left = `${x}px`;
+      target.style.top = `${y}px`;
+      target.style.transform = "none";
+    }
+
+    function startMiniGame() {
+      if (gameTimerId) clearInterval(gameTimerId);
+      gameScore = 0;
+      gameTimeLeft = 20;
+      gameRunning = true;
+      renderGameScreen();
+
+      gameTimerId = setInterval(() => {
+        gameTimeLeft = Math.max(0, gameTimeLeft - 0.1);
+        const timeEl = document.getElementById("gameTimeLabel");
+        if (timeEl) timeEl.textContent = `残り ${gameTimeLeft.toFixed(1)}s`;
+        if (gameTimeLeft <= 0) {
+          clearInterval(gameTimerId);
+          gameTimerId = null;
+          gameRunning = false;
+          const s = ensureSettingsData();
+          const prevBest = Number(s.gameBestScore || 0);
+          if (gameScore > prevBest) {
+            s.gameBestScore = gameScore;
+            saveData();
+          }
+          renderGameScreen();
+          showToast(`終了！スコア: ${gameScore} pt`);
+        }
+      }, 100);
+    }
+
+    function hitGameTarget() {
+      if (!gameRunning) return;
+      gameScore += 10;
+      const scoreEl = document.getElementById("gameScoreLabel");
+      if (scoreEl) scoreEl.textContent = `${gameScore} pt`;
+      moveGameTargetRandom();
+    }
+
+    /* --- 2048 --- */
+    let g2048Board = [];
+    let g2048Score = 0;
+    let g2048TouchStart = null;
+
+    function init2048Game() {
+      g2048Board = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+      g2048Score = 0;
+      spawn2048Tile();
+      spawn2048Tile();
+      render2048();
+    }
+
+    function spawn2048Tile() {
+      const empty = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (g2048Board[r][c] === 0) empty.push([r, c]);
+        }
+      }
+      if (!empty.length) return;
+      const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+      g2048Board[r][c] = Math.random() < 0.9 ? 2 : 4;
+    }
+
+    function slideAndMergeLine(line) {
+      const compact = line.filter(v => v !== 0);
+      const out = [];
+      let gained = 0;
+      for (let i = 0; i < compact.length; i++) {
+        if (i + 1 < compact.length && compact[i] === compact[i + 1]) {
+          const merged = compact[i] * 2;
+          out.push(merged);
+          gained += merged;
+          i++;
+        } else {
+          out.push(compact[i]);
+        }
+      }
+      while (out.length < 4) out.push(0);
+      return { line: out, gained };
+    }
+
+    function move2048(dir) {
+      if (!g2048Board.length) init2048Game();
+      let moved = false;
+      let totalGain = 0;
+      const next = g2048Board.map(r => [...r]);
+
+      if (dir === "left" || dir === "right") {
+        for (let r = 0; r < 4; r++) {
+          const row = dir === "left" ? next[r] : [...next[r]].reverse();
+          const res = slideAndMergeLine(row);
+          const finalRow = dir === "left" ? res.line : res.line.reverse();
+          if (finalRow.some((v, i) => v !== next[r][i])) moved = true;
+          next[r] = finalRow;
+          totalGain += res.gained;
+        }
+      } else {
+        for (let c = 0; c < 4; c++) {
+          const col = [];
+          for (let r = 0; r < 4; r++) col.push(next[r][c]);
+          const ordered = dir === "up" ? col : [...col].reverse();
+          const res = slideAndMergeLine(ordered);
+          const finalCol = dir === "up" ? res.line : res.line.reverse();
+          for (let r = 0; r < 4; r++) {
+            if (finalCol[r] !== next[r][c]) moved = true;
+            next[r][c] = finalCol[r];
+          }
+          totalGain += res.gained;
+        }
+      }
+
+      if (!moved) return;
+      g2048Board = next;
+      g2048Score += totalGain;
+      const s = ensureSettingsData();
+      if (g2048Score > Number(s.game2048Best || 0)) {
+        s.game2048Best = g2048Score;
+        saveData();
+      }
+      spawn2048Tile();
+      render2048();
+    }
+
+    function render2048() {
+      const boardEl = document.getElementById("g2048Board");
+      const scoreEl = document.getElementById("g2048Score");
+      const bestEl = document.getElementById("g2048Best");
+      if (!boardEl) return;
+      const s = ensureSettingsData();
+      if (scoreEl) scoreEl.textContent = `${g2048Score} pt`;
+      if (bestEl) bestEl.textContent = `ベスト: ${Number(s.game2048Best || 0)}`;
+
+      const palette = {
+        0: ["#FCEFD4", "#2A1115"],
+        2: ["#FFF5E2", "#2A1115"],
+        4: ["#F2DFBA", "#2A1115"],
+        8: ["#FF9EAA", "#2A1115"],
+        16: ["#FF6B7B", "#FFF8EB"],
+        32: ["#E65C6C", "#FFF8EB"],
+        64: ["#D13B4E", "#FFF8EB"],
+        128: ["#E6A93B", "#2A1115"],
+        256: ["#D49424", "#FFF8EB"],
+        512: ["#B89CE3", "#2A1115"],
+        1024: ["#6AB88A", "#FFF8EB"],
+        2048: ["#4E93DF", "#FFF8EB"]
+      };
+      boardEl.innerHTML = g2048Board.flat().map(v => {
+        const [bg, fg] = palette[v] || ["#2A1115", "#FFF8EB"];
+        return `<div style="aspect-ratio:1/1;border-radius:10px;background:${bg};color:${fg};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${v >= 1024 ? "16px" : "20px"};opacity:${v === 0 ? "0.35" : "1"};">${v || ""}</div>`;
+      }).join("");
+
+      if (!boardEl.dataset.touchBound) {
+        boardEl.dataset.touchBound = "1";
+        boardEl.addEventListener("touchstart", e => {
+          if (e.touches.length) g2048TouchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }, { passive: true });
+        boardEl.addEventListener("touchend", e => {
+          if (!g2048TouchStart || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - g2048TouchStart.x;
+          const dy = e.changedTouches[0].clientY - g2048TouchStart.y;
+          g2048TouchStart = null;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+          if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "right" : "left");
+          else move2048(dy > 0 ? "down" : "up");
+        });
+      }
+    }
+
+    /* --- ソリティア（簡易クロンダイク） --- */
+    const SOL_SUITS = ["♠", "♥", "♦", "♣"];
+    const SOL_RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+    let solState = { stock: [], waste: [], foundations: [[], [], [], []], tableau: [], selected: null };
+
+    function initSolitaireGame() {
+      const deck = [];
+      SOL_SUITS.forEach((suit, sIdx) => {
+        const isRed = sIdx === 1 || sIdx === 2;
+        for (let r = 1; r <= 13; r++) {
+          deck.push({ suit, rank: r, label: SOL_RANKS[r - 1], isRed, faceUp: false });
+        }
+      });
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      const tableau = [];
+      for (let c = 0; c < 7; c++) {
+        const col = [];
+        for (let r = 0; r <= c; r++) {
+          const card = deck.pop();
+          card.faceUp = r === c;
+          col.push(card);
+        }
+        tableau.push(col);
+      }
+      solState = { stock: deck, waste: [], foundations: [[], [], [], []], tableau, selected: null };
+      renderSolitaire();
+    }
+
+    function drawSolitaireStock() {
+      solState.selected = null;
+      if (solState.stock.length) {
+        const card = solState.stock.pop();
+        card.faceUp = true;
+        solState.waste.push(card);
+      } else if (solState.waste.length) {
+        solState.stock = solState.waste.reverse().map(c => ({ ...c, faceUp: false }));
+        solState.waste = [];
+      }
+      renderSolitaire();
+    }
+
+    function tryMoveCardToFoundation(card) {
+      if (!card) return false;
+      for (let f = 0; f < 4; f++) {
+        const pile = solState.foundations[f];
+        const top = pile[pile.length - 1];
+        if (!top && card.rank === 1) {
+          pile.push(card);
+          return true;
+        }
+        if (top && top.suit === card.suit && card.rank === top.rank + 1) {
+          pile.push(card);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function onSolWasteClick() {
+      if (!solState.waste.length) return;
+      const card = solState.waste[solState.waste.length - 1];
+      if (tryMoveCardToFoundation(card)) {
+        solState.waste.pop();
+        solState.selected = null;
+        renderSolitaire();
+        return;
+      }
+      solState.selected = { source: "waste" };
+      renderSolitaire();
+    }
+
+    function onSolFoundationClick(fIdx) {
+      if (!solState.selected) return;
+      let card = null;
+      if (solState.selected.source === "waste" && solState.waste.length) {
+        card = solState.waste[solState.waste.length - 1];
+      } else if (solState.selected.source === "tableau") {
+        const col = solState.tableau[solState.selected.col];
+        if (col && col.length && solState.selected.row === col.length - 1) {
+          card = col[col.length - 1];
+        }
+      }
+      if (!card) return;
+      const pile = solState.foundations[fIdx];
+      const top = pile[pile.length - 1];
+      const ok = (!top && card.rank === 1) || (top && top.suit === card.suit && card.rank === top.rank + 1);
+      if (!ok) return;
+      if (solState.selected.source === "waste") solState.waste.pop();
+      else solState.tableau[solState.selected.col].pop();
+      pile.push(card);
+      const col = solState.tableau[solState.selected.col];
+      if (col && col.length) col[col.length - 1].faceUp = true;
+      solState.selected = null;
+      renderSolitaire();
+    }
+
+    function onSolTableauClick(colIdx, rowIdx) {
+      const col = solState.tableau[colIdx];
+      const card = col[rowIdx];
+      if (card && !card.faceUp && rowIdx === col.length - 1) {
+        card.faceUp = true;
+        renderSolitaire();
+        return;
+      }
+      if (solState.selected) {
+        let movingCards = [];
+        let removeFn = null;
+        if (solState.selected.source === "waste" && solState.waste.length) {
+          movingCards = [solState.waste[solState.waste.length - 1]];
+          removeFn = () => solState.waste.pop();
+        } else if (solState.selected.source === "tableau" && solState.selected.col !== colIdx) {
+          const srcCol = solState.tableau[solState.selected.col];
+          movingCards = srcCol.slice(solState.selected.row);
+          removeFn = () => {
+            solState.tableau[solState.selected.col] = srcCol.slice(0, solState.selected.row);
+            const nextSrc = solState.tableau[solState.selected.col];
+            if (nextSrc.length) nextSrc[nextSrc.length - 1].faceUp = true;
+          };
+        }
+        const lead = movingCards[0];
+        const destTop = col[col.length - 1];
+        const canPlace = lead && lead.faceUp && (
+          (!destTop && lead.rank === 13) ||
+          (destTop && destTop.faceUp && destTop.isRed !== lead.isRed && lead.rank === destTop.rank - 1)
+        );
+        if (canPlace && removeFn) {
+          removeFn();
+          col.push(...movingCards);
+          solState.selected = null;
+          renderSolitaire();
+          return;
+        }
+      }
+      if (card && card.faceUp) {
+        if (rowIdx === col.length - 1 && tryMoveCardToFoundation(card)) {
+          col.pop();
+          if (col.length) col[col.length - 1].faceUp = true;
+          solState.selected = null;
+          renderSolitaire();
+          return;
+        }
+        solState.selected = { source: "tableau", col: colIdx, row: rowIdx };
+        renderSolitaire();
+      }
+    }
+
+    function renderSolitaire() {
+      const stockCount = document.getElementById("solStockCount");
+      const wasteSlot = document.getElementById("solWasteSlot");
+      const foundEl = document.getElementById("solFoundations");
+      const tabEl = document.getElementById("solTableau");
+      const statusEl = document.getElementById("solStatus");
+      if (!wasteSlot || !foundEl || !tabEl) return;
+      if (stockCount) stockCount.textContent = String(solState.stock.length);
+
+      const topWaste = solState.waste[solState.waste.length - 1];
+      const wasteSel = solState.selected && solState.selected.source === "waste";
+      wasteSlot.innerHTML = topWaste
+        ? `<button type="button" onclick="onSolWasteClick()" style="width:100%;height:68px;border-radius:10px;border:${wasteSel ? "2.5px solid #FF6B7B" : "1.5px solid #2A1115"};background:#FFFDF8;color:${topWaste.isRed ? "#C82333" : "#2A1115"};font-weight:800;font-size:13px;cursor:pointer;">${topWaste.label}<br>${topWaste.suit}</button>`
+        : `<span style="font-size:11px;color:var(--text-dark-sub);">空</span>`;
+
+      foundEl.innerHTML = solState.foundations.map((pile, i) => {
+        const top = pile[pile.length - 1];
+        return `<button type="button" onclick="onSolFoundationClick(${i})" style="height:68px;border-radius:10px;border:1.5px dashed rgba(42,17,21,0.3);background:${top ? "#FFFDF8" : "#FFF5E2"};color:${top && top.isRed ? "#C82333" : "#2A1115"};font-weight:800;font-size:12px;cursor:pointer;">${top ? `${top.label}<br>${top.suit}` : "A"}</button>`;
+      }).join("");
+
+      tabEl.innerHTML = solState.tableau.map((col, cIdx) => {
+        if (!col.length) {
+          return `<div onclick="onSolTableauClick(${cIdx}, 0)" style="min-height:110px;border-radius:8px;border:1px dashed rgba(42,17,21,0.25);background:rgba(255,245,226,0.5);cursor:pointer;"></div>`;
+        }
+        return `<div style="display:flex;flex-direction:column;gap:2px;">` + col.map((card, rIdx) => {
+          const isSel = solState.selected && solState.selected.source === "tableau" && solState.selected.col === cIdx && rIdx >= solState.selected.row;
+          if (!card.faceUp) {
+            return `<button type="button" onclick="onSolTableauClick(${cIdx}, ${rIdx})" style="height:26px;border-radius:6px;border:1px solid #2A1115;background:#4A0816;color:#FCEFD4;font-size:10px;cursor:pointer;">■</button>`;
+          }
+          return `<button type="button" onclick="onSolTableauClick(${cIdx}, ${rIdx})" style="min-height:38px;border-radius:6px;border:${isSel ? "2px solid #FF6B7B" : "1px solid #2A1115"};background:#FFFDF8;color:${card.isRed ? "#C82333" : "#2A1115"};font-weight:800;font-size:11px;padding:2px;cursor:pointer;">${card.label}${card.suit}</button>`;
+        }).join("") + `</div>`;
+      }).join("");
+
+      const totalFound = solState.foundations.reduce((s, p) => s + p.length, 0);
+      if (statusEl) {
+        statusEl.textContent = totalFound === 52
+          ? "クリアおめでとうございます！"
+          : `組札: ${totalFound}/52枚`;
+      }
+    }
+
+    /* --- 3マッチパズル --- */
+    const M3_GEMS = ["💎", "🍓", "🍋", "🫐", "🍀"];
+    const M3_SIZE = 6;
+    let m3Grid = [];
+    let m3Score = 0;
+    let m3Moves = 25;
+    let m3Selected = null;
+
+    function initMatch3Game() {
+      m3Score = 0;
+      m3Moves = 25;
+      m3Selected = null;
+      m3Grid = Array.from({ length: M3_SIZE }, () =>
+        Array.from({ length: M3_SIZE }, () => Math.floor(Math.random() * M3_GEMS.length))
+      );
+      clearMatch3Matches(false);
+      renderMatch3();
+    }
+
+    function findMatch3Groups() {
+      const toClear = new Set();
+      for (let r = 0; r < M3_SIZE; r++) {
+        let run = 1;
+        for (let c = 1; c <= M3_SIZE; c++) {
+          if (c < M3_SIZE && m3Grid[r][c] === m3Grid[r][c - 1]) run++;
+          else {
+            if (run >= 3) for (let k = c - run; k < c; k++) toClear.add(`${r},${k}`);
+            run = 1;
+          }
+        }
+      }
+      for (let c = 0; c < M3_SIZE; c++) {
+        let run = 1;
+        for (let r = 1; r <= M3_SIZE; r++) {
+          if (r < M3_SIZE && m3Grid[r][c] === m3Grid[r - 1][c]) run++;
+          else {
+            if (run >= 3) for (let k = r - run; k < r; k++) toClear.add(`${k},${c}`);
+            run = 1;
+          }
+        }
+      }
+      return toClear;
+    }
+
+    function clearMatch3Matches(addScore) {
+      let totalCleared = 0;
+      while (true) {
+        const matches = findMatch3Groups();
+        if (!matches.size) break;
+        totalCleared += matches.size;
+        matches.forEach(key => {
+          const [r, c] = key.split(",").map(Number);
+          m3Grid[r][c] = -1;
+        });
+        for (let c = 0; c < M3_SIZE; c++) {
+          const col = [];
+          for (let r = M3_SIZE - 1; r >= 0; r--) if (m3Grid[r][c] !== -1) col.push(m3Grid[r][c]);
+          while (col.length < M3_SIZE) col.push(Math.floor(Math.random() * M3_GEMS.length));
+          for (let r = 0; r < M3_SIZE; r++) m3Grid[r][c] = col[M3_SIZE - 1 - r];
+        }
+      }
+      if (addScore && totalCleared > 0) m3Score += totalCleared * 15;
+      return totalCleared;
+    }
+
+    function onMatch3Click(r, c) {
+      if (m3Moves <= 0) return showToast("残り手数がありません。リセットしてください");
+      if (!m3Selected) {
+        m3Selected = { r, c };
+        renderMatch3();
+        return;
+      }
+      const dist = Math.abs(m3Selected.r - r) + Math.abs(m3Selected.c - c);
+      if (dist !== 1) {
+        m3Selected = { r, c };
+        renderMatch3();
+        return;
+      }
+      const pr = m3Selected.r;
+      const pc = m3Selected.c;
+      [m3Grid[pr][pc], m3Grid[r][c]] = [m3Grid[r][c], m3Grid[pr][pc]];
+      const cleared = clearMatch3Matches(true);
+      if (cleared === 0) {
+        [m3Grid[pr][pc], m3Grid[r][c]] = [m3Grid[r][c], m3Grid[pr][pc]];
+        showToast("3つ揃いませんでした");
+      } else {
+        m3Moves = Math.max(0, m3Moves - 1);
+      }
+      m3Selected = null;
+      renderMatch3();
+    }
+
+    function renderMatch3() {
+      const boardEl = document.getElementById("m3Board");
+      const scoreEl = document.getElementById("m3Score");
+      const movesEl = document.getElementById("m3Moves");
+      if (!boardEl) return;
+      if (scoreEl) scoreEl.textContent = `${m3Score} pt`;
+      if (movesEl) movesEl.textContent = `残り ${m3Moves}手`;
+      boardEl.innerHTML = m3Grid.map((row, r) => row.map((v, c) => {
+        const isSel = m3Selected && m3Selected.r === r && m3Selected.c === c;
+        return `<button type="button" onclick="onMatch3Click(${r},${c})" style="aspect-ratio:1/1;border-radius:10px;border:${isSel ? "2.5px solid #FF6B7B" : "1px solid rgba(42,17,21,0.12)"};background:${isSel ? "#FCEFD4" : "#FFFDF8"};font-size:22px;cursor:pointer;">${M3_GEMS[v] || "💎"}</button>`;
+      }).join("")).join("");
+    }
+
+    /* --- ブロックパズル（8x8） --- */
+    const BLK_SIZE = 8;
+    const BLK_SHAPES = [
+      [[1]],
+      [[1, 1]],
+      [[1], [1]],
+      [[1, 1, 1]],
+      [[1, 1], [1, 1]],
+      [[1, 1, 1], [0, 1, 0]],
+      [[1, 0], [1, 0], [1, 1]]
+    ];
+    let blkGrid = [];
+    let blkTray = [];
+    let blkSelectedIdx = 0;
+    let blkScore = 0;
+    let blkDragState = null;
+
+    function initBlockGame() {
+      blkGrid = Array.from({ length: BLK_SIZE }, () => Array(BLK_SIZE).fill(0));
+      blkScore = 0;
+      blkSelectedIdx = 0;
+      blkDragState = null;
+      removeBlockDragGhost();
+      refillBlockTray();
+      renderBlockGame();
+    }
+
+    function refillBlockTray() {
+      blkTray = [0, 1, 2].map(() => BLK_SHAPES[Math.floor(Math.random() * BLK_SHAPES.length)]);
+      blkSelectedIdx = 0;
+    }
+
+    function removeBlockDragGhost() {
+      const ghost = document.getElementById("blkDragGhost");
+      if (ghost) ghost.remove();
+    }
+
+    function ensureBlockDragGhost(shape) {
+      let ghost = document.getElementById("blkDragGhost");
+      if (!ghost) {
+        ghost = document.createElement("div");
+        ghost.id = "blkDragGhost";
+        ghost.style.cssText = "position:fixed;z-index:220;pointer-events:none;transform:translate(-50%,-110%);opacity:0.92;filter:drop-shadow(0 8px 16px rgba(0,0,0,0.35));";
+        document.body.appendChild(ghost);
+      }
+      const cols = shape[0].length;
+      ghost.innerHTML = `<div style="display:grid;grid-template-columns:repeat(${cols},22px);gap:3px;">
+        ${shape.flat().map(cell => `<span style="width:22px;height:22px;border-radius:4px;background:${cell ? "#FF6B7B" : "transparent"};border:${cell ? "1px solid #FFF8EB" : "none"};"></span>`).join("")}
+      </div>`;
+      return ghost;
+    }
+
+    function getBlockDropCell(clientX, clientY, shape) {
+      const boardEl = document.getElementById("blkBoard");
+      if (!boardEl || !shape) return null;
+      const rect = boardEl.getBoundingClientRect();
+      const pad = 8;
+      const gap = 3;
+      const innerW = rect.width - pad * 2;
+      const innerH = rect.height - pad * 2;
+      const cellW = (innerW - gap * (BLK_SIZE - 1)) / BLK_SIZE;
+      const cellH = (innerH - gap * (BLK_SIZE - 1)) / BLK_SIZE;
+
+      // ゴーストが指の上側に表示されるため、判定基準を少し上寄りに補正しつつ盤面ヒットを確認
+      const probeY = clientY - cellH * 0.65;
+      const hitEl = document.elementFromPoint(clientX, probeY) || document.elementFromPoint(clientX, clientY);
+      const hitCell = hitEl && hitEl.closest ? hitEl.closest("#blkBoard [data-blk-cell]") : null;
+
+      let r;
+      let c;
+      if (hitCell) {
+        const parts = String(hitCell.getAttribute("data-blk-cell") || "").split("-");
+        r = Number(parts[0]);
+        c = Number(parts[1]);
+      } else {
+        const margin = cellH * 1.4;
+        if (
+          clientX < rect.left - margin ||
+          clientX > rect.right + margin ||
+          probeY < rect.top - margin ||
+          clientY > rect.bottom + margin
+        ) {
+          return null;
+        }
+        const x = clientX - rect.left - pad;
+        const y = probeY - rect.top - pad;
+        c = Math.floor(x / (cellW + gap));
+        r = Math.floor(y / (cellH + gap));
+      }
+
+      if (!Number.isFinite(r) || !Number.isFinite(c)) return null;
+      const r0 = r - Math.floor(shape.length / 2);
+      const c0 = c - Math.floor(shape[0].length / 2);
+      if (r0 < -shape.length || r0 >= BLK_SIZE || c0 < -shape[0].length || c0 >= BLK_SIZE) return null;
+      return { r0, c0 };
+    }
+
+    function clearBlockPreviewHighlight() {
+      document.querySelectorAll("#blkBoard [data-blk-cell]").forEach(el => {
+        el.style.outline = "";
+        el.style.boxShadow = "";
+      });
+    }
+
+    function updateBlockPreviewHighlight(clientX, clientY, shape) {
+      clearBlockPreviewHighlight();
+      const target = getBlockDropCell(clientX, clientY, shape);
+      if (!target) return;
+      const valid = canPlaceBlock(shape, target.r0, target.c0);
+      for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[r].length; c++) {
+          if (!shape[r][c]) continue;
+          const nr = target.r0 + r;
+          const nc = target.c0 + c;
+          if (nr < 0 || nr >= BLK_SIZE || nc < 0 || nc >= BLK_SIZE) continue;
+          const cellEl = document.querySelector(`#blkBoard [data-blk-cell="${nr}-${nc}"]`);
+          if (cellEl) {
+            cellEl.style.outline = valid ? "2px solid #6AB88A" : "2px solid #FF4D6D";
+            cellEl.style.boxShadow = valid ? "inset 0 0 0 999px rgba(106,184,138,0.35)" : "inset 0 0 0 999px rgba(255,77,109,0.28)";
+          }
+        }
+      }
+    }
+
+    function startBlockDrag(idx, event) {
+      const shape = blkTray[idx];
+      if (!shape) return;
+      event.preventDefault();
+      blkSelectedIdx = idx;
+      blkDragState = { idx, shape, moved: false };
+      const ghost = ensureBlockDragGhost(shape);
+      ghost.style.left = `${event.clientX}px`;
+      ghost.style.top = `${event.clientY}px`;
+      updateBlockPreviewHighlight(event.clientX, event.clientY, shape);
+
+      const onMove = (e) => {
+        if (!blkDragState) return;
+        blkDragState.moved = true;
+        blkDragState.lastX = e.clientX;
+        blkDragState.lastY = e.clientY;
+        const g = document.getElementById("blkDragGhost");
+        if (g) {
+          g.style.left = `${e.clientX}px`;
+          g.style.top = `${e.clientY}px`;
+        }
+        updateBlockPreviewHighlight(e.clientX, e.clientY, blkDragState.shape);
+      };
+
+      const onUp = (e) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        clearBlockPreviewHighlight();
+        removeBlockDragGhost();
+
+        const state = blkDragState;
+        blkDragState = null;
+        if (!state) return;
+
+        const dropX = typeof e.clientX === "number" && (e.clientX !== 0 || e.clientY !== 0) ? e.clientX : (state.lastX ?? event.clientX);
+        const dropY = typeof e.clientY === "number" && (e.clientX !== 0 || e.clientY !== 0) ? e.clientY : (state.lastY ?? event.clientY);
+        const target = getBlockDropCell(dropX, dropY, state.shape);
+        if (target && canPlaceBlock(state.shape, target.r0, target.c0)) {
+          blkSelectedIdx = state.idx;
+          placeBlockAt(target.r0, target.c0);
+        } else {
+          renderBlockGame();
+        }
+      };
+
+      window.addEventListener("pointermove", onMove, { passive: false });
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    }
+
+    function canPlaceBlock(shape, r0, c0) {
+      for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[r].length; c++) {
+          if (!shape[r][c]) continue;
+          const nr = r0 + r;
+          const nc = c0 + c;
+          if (nr < 0 || nr >= BLK_SIZE || nc < 0 || nc >= BLK_SIZE) return false;
+          if (blkGrid[nr][nc]) return false;
+        }
+      }
+      return true;
+    }
+
+    function placeBlockAt(r0, c0) {
+      const shape = blkTray[blkSelectedIdx];
+      if (!shape) return showToast("配置するブロックを選択してください");
+      if (!canPlaceBlock(shape, r0, c0)) return showToast("そこには置けません");
+
+      let placedCells = 0;
+      for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[r].length; c++) {
+          if (shape[r][c]) {
+            blkGrid[r0 + r][c0 + c] = 1;
+            placedCells++;
+          }
+        }
+      }
+      blkTray[blkSelectedIdx] = null;
+
+      const fullRows = [];
+      const fullCols = [];
+      for (let r = 0; r < BLK_SIZE; r++) if (blkGrid[r].every(v => v === 1)) fullRows.push(r);
+      for (let c = 0; c < BLK_SIZE; c++) {
+        let full = true;
+        for (let r = 0; r < BLK_SIZE; r++) if (!blkGrid[r][c]) full = false;
+        if (full) fullCols.push(c);
+      }
+      fullRows.forEach(r => { for (let c = 0; c < BLK_SIZE; c++) blkGrid[r][c] = 0; });
+      fullCols.forEach(c => { for (let r = 0; r < BLK_SIZE; r++) blkGrid[r][c] = 0; });
+
+      const clearedLines = fullRows.length + fullCols.length;
+      blkScore += placedCells * 5 + clearedLines * 40;
+      const s = ensureSettingsData();
+      if (blkScore > Number(s.gameBlockBest || 0)) {
+        s.gameBlockBest = blkScore;
+        saveData();
+      }
+
+      if (blkTray.every(x => x === null)) refillBlockTray();
+      else {
+        const nextIdx = blkTray.findIndex(x => x !== null);
+        if (nextIdx !== -1) blkSelectedIdx = nextIdx;
+      }
+      renderBlockGame();
+    }
+
+    function renderBlockGame() {
+      const boardEl = document.getElementById("blkBoard");
+      const trayEl = document.getElementById("blkTray");
+      const scoreEl = document.getElementById("blkScore");
+      const bestEl = document.getElementById("blkBest");
+      if (!boardEl || !trayEl) return;
+      const s = ensureSettingsData();
+      if (scoreEl) scoreEl.textContent = `${blkScore} pt`;
+      if (bestEl) bestEl.textContent = `ベスト: ${Number(s.gameBlockBest || 0)}`;
+
+      boardEl.innerHTML = blkGrid.map((row, r) => row.map((v, c) =>
+        `<button type="button" data-blk-cell="${r}-${c}" onclick="placeBlockAt(${r},${c})" style="aspect-ratio:1/1;border-radius:6px;border:1px solid rgba(252,239,212,0.18);background:${v ? "#FF6B7B" : "#FCEFD4"};opacity:${v ? "1" : "0.45"};cursor:pointer;"></button>`
+      ).join("")).join("");
+
+      trayEl.innerHTML = blkTray.map((shape, idx) => {
+        if (!shape) return `<div style="min-height:66px;border-radius:12px;border:1.5px dashed rgba(42,17,21,0.2);background:#FFF5E2;"></div>`;
+        const isSel = blkSelectedIdx === idx;
+        const cols = shape[0].length;
+        return `<button type="button" onpointerdown="startBlockDrag(${idx}, event)" style="min-height:66px;border-radius:12px;border:${isSel ? "2.5px solid #FF6B7B" : "1.5px solid rgba(42,17,21,0.2)"};background:#FFFDF8;display:flex;align-items:center;justify-content:center;padding:6px;cursor:grab;touch-action:none;user-select:none;">
+          <div style="display:grid;grid-template-columns:repeat(${cols},12px);gap:2px;">
+            ${shape.flat().map(cell => `<span style="width:12px;height:12px;border-radius:3px;background:${cell ? "#4A0816" : "transparent"};"></span>`).join("")}
+          </div>
+        </button>`;
+      }).join("");
+    }
+
+    function renderGameScreen() {
+      const scoreEl = document.getElementById("gameScoreLabel");
+      const timeEl = document.getElementById("gameTimeLabel");
+      const bestEl = document.getElementById("gameBestLabel");
+      const btnEl = document.getElementById("gameStartBtn");
+      if (scoreEl) scoreEl.textContent = `${gameScore} pt`;
+      if (timeEl) timeEl.textContent = `残り ${gameTimeLeft.toFixed(1)}s`;
+      if (bestEl) bestEl.textContent = `ベスト: ${getGameBestScore()} pt`;
+      if (btnEl) btnEl.textContent = gameRunning ? "プレイ中..." : "スタート";
+      moveGameTargetRandom();
+    }
+
+    function moveGameTargetRandom() {
+      const arena = document.getElementById("gameArena");
+      const target = document.getElementById("gameTarget");
+      if (!arena || !target) return;
+      const maxX = Math.max(24, arena.clientWidth - 68);
+      const maxY = Math.max(24, arena.clientHeight - 68);
+      const x = Math.floor(Math.random() * maxX) + 12;
+      const y = Math.floor(Math.random() * maxY) + 12;
+      target.style.left = `${x}px`;
+      target.style.top = `${y}px`;
+      target.style.transform = "none";
+    }
+
+    function startMiniGame() {
+      if (gameTimerId) clearInterval(gameTimerId);
+      gameScore = 0;
+      gameTimeLeft = 20;
+      gameRunning = true;
+      renderGameScreen();
+
+      gameTimerId = setInterval(() => {
+        gameTimeLeft = Math.max(0, gameTimeLeft - 0.1);
+        const timeEl = document.getElementById("gameTimeLabel");
+        if (timeEl) timeEl.textContent = `残り ${gameTimeLeft.toFixed(1)}s`;
+        if (gameTimeLeft <= 0) {
+          clearInterval(gameTimerId);
+          gameTimerId = null;
+          gameRunning = false;
+          const s = ensureSettingsData();
+          const prevBest = Number(s.gameBestScore || 0);
+          if (gameScore > prevBest) {
+            s.gameBestScore = gameScore;
+            saveData();
+          }
+          renderGameScreen();
+          showToast(`終了！スコア: ${gameScore} pt`);
+        }
+      }, 100);
+    }
+
+    function hitGameTarget() {
+      if (!gameRunning) return;
+      gameScore += 10;
+      const scoreEl = document.getElementById("gameScoreLabel");
+      if (scoreEl) scoreEl.textContent = `${gameScore} pt`;
+      moveGameTargetRandom();
     }
 
     renderHome();
