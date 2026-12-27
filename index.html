@@ -1503,6 +1503,145 @@
         </div>
       </section>
 
+      <!-- 6-1. ToDo・メモ -->
+      <section id="screen-todo" class="screen">
+        <div class="cream-card" style="margin-bottom:12px;">
+          <div style="font-weight:800;font-size:16px;margin-bottom:10px;">ToDo</div>
+          <div class="form-group">
+            <input id="todoInput" class="form-input" placeholder="ToDoを入力..." onkeydown="if(event.key==='Enter')addTodo()">
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+            <input id="todoDateInput" type="date" class="form-input" style="flex:1;min-width:140px;" value="2026-12-24">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">
+              <input id="todoSyncCal" type="checkbox">
+              カレンダー連携
+            </label>
+            <button type="button" class="btn btn-dark btn-sm" onclick="addTodo()">+ 追加</button>
+          </div>
+          <div id="todoList"></div>
+        </div>
+
+        <div class="cream-card">
+          <div style="font-weight:800;font-size:16px;margin-bottom:10px;">メモ</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <input id="memoTagInput" class="form-input" placeholder="タグ（例: 推し活）">
+            <input id="memoDateInput" type="date" class="form-input" value="2026-12-24">
+          </div>
+          <div class="form-group">
+            <textarea id="memoBodyInput" class="form-textarea" placeholder="メモを書く..."></textarea>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;">
+              <input id="memoSyncCal" type="checkbox">
+              カレンダー連携
+            </label>
+            <button type="button" class="btn btn-dark btn-sm" onclick="addMemo()">メモを保存</button>
+          </div>
+          <div id="memoList"></div>
+        </div>
+      </section>
+
+      <!-- 6-1b. 家計簿 -->
+      <section id="screen-ledger" class="screen">
+        <div class="cream-card" style="margin-bottom:12px;">
+          <div class="cal-header-row" style="margin-bottom:12px;">
+            <button type="button" class="cal-nav-btn" aria-label="前月" onclick="changeLedgerMonth(-1)">‹</button>
+            <strong id="ledgerMonthTitle" style="font-size:16px;">2026年12月 家計簿</strong>
+            <button type="button" class="cal-nav-btn" aria-label="翌月" onclick="changeLedgerMonth(1)">›</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <div>
+              <label class="form-label" for="ledgerDate">日付</label>
+              <input id="ledgerDate" type="date" class="form-input" value="2026-12-24">
+            </div>
+            <div>
+              <label class="form-label" for="ledgerAmount">金額（円）</label>
+              <input id="ledgerAmount" type="number" min="0" class="form-input" placeholder="1000">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ledgerNote">内訳</label>
+            <input id="ledgerNote" class="form-input" placeholder="例: 食費 / 推し活 / カフェ" onkeydown="if(event.key==='Enter')addLedger()">
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-dark" style="flex:1;" onclick="addLedger()">+ 記録を追加</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportLedgerCSV()">CSV出力</button>
+          </div>
+        </div>
+
+        <div class="cream-card" style="overflow-x:auto;">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>日付</th>
+                <th>金額</th>
+                <th>残高</th>
+                <th>内訳</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6-2. 習慣・計画管理 -->
+      <section id="screen-habits" class="screen">
+        <div class="habit-mode-tabs">
+          <button id="habitTabTimer" type="button" class="habit-mode-tab active" onclick="setHabitMode('timer')">習慣（タイマー）</button>
+          <button id="habitTabPlan" type="button" class="habit-mode-tab" onclick="setHabitMode('plan')">計画管理</button>
+        </div>
+
+        <div id="habitTimerView">
+          <div id="habitTimerDisplay" class="habit-timer-big">0 : 00</div>
+          <div style="display:flex;gap:8px;margin-bottom:16px;">
+            <button id="habitStartBtn" type="button" class="habit-start-btn" style="margin-bottom:0;flex:1;" onclick="toggleTimer()">はじめる</button>
+            <button type="button" class="btn btn-outline" style="border-radius:22px;color:var(--card-cream);border-color:rgba(252,239,212,0.5);padding:0 18px;" onclick="resetTimer()">記録・リセット</button>
+          </div>
+
+          <div class="section-header" style="margin-top:8px;">
+            <h2 class="section-title">やってること</h2>
+            <button type="button" class="link-btn" onclick="openHabitCategoryModal()">+ 追加</button>
+          </div>
+          <div id="habitDoingList" class="habit-doing-list"></div>
+
+          <div style="display:flex;justify-content:center;margin:14px 0;">
+            <div id="habitDonutWrap"></div>
+          </div>
+
+          <div class="section-header" style="margin-top:6px;">
+            <h2 class="section-title">今日の内訳</h2>
+          </div>
+          <div id="habitBreakdownList"></div>
+        </div>
+
+        <div id="habitPlanView" style="display:none;">
+          <div class="plan-goal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:15px;">目標</strong>
+              <button type="button" class="btn btn-dark btn-sm" onclick="openPlanGoalModal()">編集</button>
+            </div>
+            <div id="planGoalText" style="font-size:16px;font-weight:800;">目標が未設定です</div>
+          </div>
+
+          <div class="cream-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+              <button type="button" class="cal-nav-btn" aria-label="前日" onclick="changePlanDate(-1)">‹</button>
+              <div style="text-align:center;">
+                <strong id="planDateLabel" style="font-size:16px;">12/21</strong>
+                <div id="planProgressLabel" style="font-size:12px;color:var(--text-dark-sub);font-weight:700;">0/0 完了</div>
+              </div>
+              <button type="button" class="cal-nav-btn" aria-label="翌日" onclick="changePlanDate(1)">›</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <button type="button" class="btn btn-dark btn-sm" onclick="openPlanTaskModal()">+ やることを追加</button>
+              <button id="planEditModeBtn" type="button" class="btn btn-outline btn-sm" onclick="togglePlanEditMode()">編集</button>
+            </div>
+            <div id="planChecklist"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- 7. アルバム（全体） -->
       <section id="screen-album_all" class="screen">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
