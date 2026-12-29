@@ -1511,7 +1511,7 @@
             <input id="todoInput" class="form-input" placeholder="ToDoを入力..." onkeydown="if(event.key==='Enter')addTodo()">
           </div>
           <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
-            <input id="todoDateInput" type="date" class="form-input" style="flex:1;min-width:140px;" value="2026-12-24">
+            <input id="todoDateInput" type="date" class="form-input" style="flex:1;min-width:140px;">
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">
               <input id="todoSyncCal" type="checkbox">
               カレンダー連携
@@ -1525,7 +1525,7 @@
           <div style="font-weight:800;font-size:16px;margin-bottom:10px;">メモ</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
             <input id="memoTagInput" class="form-input" placeholder="タグ（例: 推し活）">
-            <input id="memoDateInput" type="date" class="form-input" value="2026-12-24">
+            <input id="memoDateInput" type="date" class="form-input">
           </div>
           <div class="form-group">
             <textarea id="memoBodyInput" class="form-textarea" placeholder="メモを書く..."></textarea>
@@ -1546,11 +1546,11 @@
         <div class="cream-card" style="margin-bottom:12px;">
           <div class="cal-header-row">
             <button type="button" class="cal-nav-btn" aria-label="前月" onclick="changeLedgerMonth(-1)">‹</button>
-            <strong id="ledgerMonthTitle" style="font-size:16px;">2026年12月 家計簿</strong>
+            <strong id="ledgerMonthTitle" style="font-size:16px;">家計簿</strong>
             <button type="button" class="cal-nav-btn" aria-label="翌月" onclick="changeLedgerMonth(1)">›</button>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-            <input id="ledgerDate" type="date" class="form-input" value="2026-12-24">
+            <input id="ledgerDate" type="date" class="form-input">
             <input id="ledgerAmount" type="number" min="0" class="form-input" placeholder="金額（円）">
           </div>
           <div style="display:flex;gap:8px;margin-bottom:10px;">
@@ -2364,13 +2364,20 @@
     let eventSortMode = "default";
     let selectedEventId = null;
     let selectedCreationDocId = null;
-    let calYear = 2026;
-    let calMonth = 12; // 1-12
-    let calSelectedDate = "2026-12-21";
+    const __initRefToday = (() => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      return { year: y, month: m, dateStr: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` };
+    })();
+    let calYear = __initRefToday.year;
+    let calMonth = __initRefToday.month; // 1-12
+    let calSelectedDate = __initRefToday.dateStr;
     let calViewMode = "month"; // "month" | "week" | "day"
     let habitEditMode = false;
-    let ledgerYear = 2026;
-    let ledgerMonth = 12; // 1-12
+    let ledgerYear = __initRefToday.year;
+    let ledgerMonth = __initRefToday.month; // 1-12
     const CAL_COLORS = {
       red: "#E64A4A",
       blue: "#3B82F6",
@@ -3177,7 +3184,7 @@
         type,
         title,
         body,
-        updatedAt: "2026-12-24"
+        updatedAt: getReferenceToday().dateStr
       };
       cr.docs.unshift(doc);
       saveData();
@@ -3232,7 +3239,7 @@
       if (!doc) return;
       doc.title = (document.getElementById("editorDocTitle")?.value || "").trim() || "無題";
       doc.body = document.getElementById("editorDocBody")?.value || "";
-      doc.updatedAt = "2026-12-24";
+      doc.updatedAt = getReferenceToday().dateStr;
       saveData();
       showToast("保存しました");
     }
@@ -4002,7 +4009,8 @@
     }
 
     function addLedger() {
-      const date = document.getElementById("ledgerDate").value || "2026-12-24";
+      const refToday = getReferenceToday().dateStr;
+      const date = document.getElementById("ledgerDate").value || refToday;
       const amount = Number(document.getElementById("ledgerAmount").value || 0);
       const note = document.getElementById("ledgerNote").value.trim();
       if (!amount) return showToast("金額を入力してください");
@@ -4019,10 +4027,11 @@
     function openLedgerEditModal(idx) {
       const item = appData.ledger[idx];
       if (!item) return;
+      const refToday = getReferenceToday().dateStr;
       openModal("家計簿を編集", `
         <div class="form-group">
           <label class="form-label">日付</label>
-          <input id="mLedgerDate" type="date" class="form-input" value="${escapeHtml(item.date || "2026-12-24")}">
+          <input id="mLedgerDate" type="date" class="form-input" value="${escapeHtml(item.date || refToday)}">
         </div>
         <div class="form-group">
           <label class="form-label">金額（円）</label>
@@ -4039,7 +4048,8 @@
     function submitLedgerEditModal(idx) {
       const item = appData.ledger[idx];
       if (!item) return;
-      const date = (document.getElementById("mLedgerDate")?.value || "").trim() || item.date || "2026-12-24";
+      const refToday = getReferenceToday().dateStr;
+      const date = (document.getElementById("mLedgerDate")?.value || "").trim() || item.date || refToday;
       const amount = Number(document.getElementById("mLedgerAmount")?.value || 0);
       const note = (document.getElementById("mLedgerNote")?.value || "").trim() || "支出";
       if (!amount) return showToast("金額を入力してください");
@@ -4093,6 +4103,13 @@
       if (titleEl) {
         titleEl.textContent = `${ledgerYear}年${ledgerMonth}月 家計簿`;
       }
+      const dateInput = document.getElementById("ledgerDate");
+      if (dateInput && !dateInput.dataset.userEdited) {
+        const ref = getReferenceToday();
+        dateInput.value = isInMonth(ref.dateStr, ledgerYear, ledgerMonth)
+          ? ref.dateStr
+          : formatDateStr(ledgerYear, ledgerMonth, 1);
+      }
       const tbody = document.getElementById("ledgerBody");
       if (!tbody) return;
       const allList = Array.isArray(appData.ledger) ? appData.ledger : [];
@@ -4141,6 +4158,12 @@
     }
 
     function renderTodo() {
+      const refToday = getReferenceToday().dateStr;
+      const todoDateEl = document.getElementById("todoDateInput");
+      if (todoDateEl && !todoDateEl.value) todoDateEl.value = refToday;
+      const memoDateEl = document.getElementById("memoDateInput");
+      if (memoDateEl && !memoDateEl.value) memoDateEl.value = refToday;
+
       const todoEl = document.getElementById("todoList");
       if (todoEl) {
         const todos = Array.isArray(appData.todos) ? appData.todos : [];
@@ -4184,7 +4207,8 @@
       const input = document.getElementById("todoInput");
       const text = (input?.value || "").trim();
       if (!text) return showToast("ToDoを入力してください");
-      const date = document.getElementById("todoDateInput")?.value || "2026-12-24";
+      const refToday = getReferenceToday().dateStr;
+      const date = document.getElementById("todoDateInput")?.value || refToday;
       const syncCal = Boolean(document.getElementById("todoSyncCal")?.checked);
       appData.todos.unshift({ id: uid("t"), text, done: false, date });
       if (syncCal) {
@@ -4223,6 +4247,7 @@
     function openTodoEditModal(id) {
       const t = (appData.todos || []).find(x => x.id === id);
       if (!t) return showToast("ToDoが見つかりません");
+      const refToday = getReferenceToday().dateStr;
       openModal("ToDoを編集", `
         <div class="form-group">
           <label class="form-label">内容</label>
@@ -4230,7 +4255,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">日付</label>
-          <input id="mTodoDate" type="date" class="form-input" value="${escapeHtml(t.date || "2026-12-24")}">
+          <input id="mTodoDate" type="date" class="form-input" value="${escapeHtml(t.date || refToday)}">
         </div>
         <div class="form-group" style="display:flex;align-items:center;gap:8px;">
           <input id="mTodoDone" type="checkbox" ${t.done ? "checked" : ""}>
@@ -4243,9 +4268,10 @@
     function submitTodoEditModal(id) {
       const t = (appData.todos || []).find(x => x.id === id);
       if (!t) return;
+      const refToday = getReferenceToday().dateStr;
       const text = (document.getElementById("mTodoText")?.value || "").trim();
       if (!text) return showToast("ToDoを入力してください");
-      const date = (document.getElementById("mTodoDate")?.value || "").trim() || t.date || "2026-12-24";
+      const date = (document.getElementById("mTodoDate")?.value || "").trim() || t.date || refToday;
       const done = Boolean(document.getElementById("mTodoDone")?.checked);
       t.text = text;
       t.date = date;
@@ -4257,8 +4283,9 @@
     }
 
     function addMemo() {
+      const refToday = getReferenceToday().dateStr;
       const tag = (document.getElementById("memoTagInput")?.value || "").trim() || "メモ";
-      const date = document.getElementById("memoDateInput")?.value || "2026-12-24";
+      const date = document.getElementById("memoDateInput")?.value || refToday;
       const bodyEl = document.getElementById("memoBodyInput");
       const text = (bodyEl?.value || "").trim();
       if (!text) return showToast("メモを入力してください");
@@ -4292,6 +4319,7 @@
     function openMemoEditModal(id) {
       const m = (appData.memos || []).find(x => x.id === id);
       if (!m) return showToast("メモが見つかりません");
+      const refToday = getReferenceToday().dateStr;
       openModal("メモを編集", `
         <div class="form-group">
           <label class="form-label">タグ</label>
@@ -4299,7 +4327,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">日付</label>
-          <input id="mMemoDate" type="date" class="form-input" value="${escapeHtml(m.date || "2026-12-24")}">
+          <input id="mMemoDate" type="date" class="form-input" value="${escapeHtml(m.date || refToday)}">
         </div>
         <div class="form-group">
           <label class="form-label">本文</label>
@@ -4312,8 +4340,9 @@
     function submitMemoEditModal(id) {
       const m = (appData.memos || []).find(x => x.id === id);
       if (!m) return;
+      const refToday = getReferenceToday().dateStr;
       const tag = (document.getElementById("mMemoTag")?.value || "").trim() || "メモ";
-      const date = (document.getElementById("mMemoDate")?.value || "").trim() || m.date || "2026-12-24";
+      const date = (document.getElementById("mMemoDate")?.value || "").trim() || m.date || refToday;
       const text = (document.getElementById("mMemoText")?.value || "").trim();
       if (!text) return showToast("メモを入力してください");
       m.tag = tag;
@@ -4524,7 +4553,7 @@
       }
       if (!appData.habits.mode) appData.habits.mode = "timer";
       if (typeof appData.habits.planGoal !== "string") appData.habits.planGoal = "";
-      if (!appData.habits.planDate) appData.habits.planDate = "2026-12-21";
+      if (!appData.habits.planDate) appData.habits.planDate = getReferenceToday().dateStr;
       if (!appData.habits.plansByDate) {
         appData.habits.plansByDate = createDefaultData().habits.plansByDate;
       }
@@ -5133,7 +5162,7 @@
         goalEl.style.opacity = h.planGoal ? "1" : "0.55";
       }
 
-      const dt = parseDateStr(h.planDate || "2026-12-21");
+      const dt = parseDateStr(h.planDate || getReferenceToday().dateStr);
       const dateLabel = document.getElementById("planDateLabel");
       if (dateLabel) dateLabel.textContent = `${dt.getMonth() + 1}/${dt.getDate()}`;
 
@@ -5166,7 +5195,7 @@
 
     function changePlanDate(delta) {
       const h = ensureHabitsData();
-      const dt = parseDateStr(h.planDate || "2026-12-21");
+      const dt = parseDateStr(h.planDate || getReferenceToday().dateStr);
       dt.setDate(dt.getDate() + delta);
       h.planDate = formatDateStr(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
       saveData();
@@ -8270,6 +8299,20 @@
     renderHome();
     renderBottomNav();
     renderHabits();
+    const initTodoDateEl = document.getElementById("todoDateInput");
+    const initMemoDateEl = document.getElementById("memoDateInput");
+    if (initTodoDateEl && !initTodoDateEl.value) initTodoDateEl.value = __initRefToday.dateStr;
+    if (initMemoDateEl && !initMemoDateEl.value) initMemoDateEl.value = __initRefToday.dateStr;
+    const initLedgerDateEl = document.getElementById("ledgerDate");
+    if (initLedgerDateEl) {
+      const ref = getReferenceToday();
+      ledgerYear = ref.year;
+      ledgerMonth = ref.month;
+      initLedgerDateEl.value = ref.dateStr;
+      initLedgerDateEl.addEventListener("change", () => {
+        initLedgerDateEl.dataset.userEdited = "1";
+      });
+    }
     applyCustomFont();
     applyCustomPalette();
     hydrateMediaFromIdb().then(() => {
