@@ -1544,73 +1544,64 @@
       <!-- 6-1b. 家計簿 -->
       <section id="screen-ledger" class="screen">
         <div class="cream-card" style="margin-bottom:12px;">
-          <div class="cal-header-row" style="margin-bottom:12px;">
+          <div class="cal-header-row">
             <button type="button" class="cal-nav-btn" aria-label="前月" onclick="changeLedgerMonth(-1)">‹</button>
             <strong id="ledgerMonthTitle" style="font-size:16px;">2026年12月 家計簿</strong>
             <button type="button" class="cal-nav-btn" aria-label="翌月" onclick="changeLedgerMonth(1)">›</button>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-            <div>
-              <label class="form-label" for="ledgerDate">日付</label>
-              <input id="ledgerDate" type="date" class="form-input" value="2026-12-24">
-            </div>
-            <div>
-              <label class="form-label" for="ledgerAmount">金額（円）</label>
-              <input id="ledgerAmount" type="number" min="0" class="form-input" placeholder="1000">
-            </div>
+            <input id="ledgerDate" type="date" class="form-input" value="2026-12-24">
+            <input id="ledgerAmount" type="number" min="0" class="form-input" placeholder="金額（円）">
           </div>
-          <div class="form-group">
-            <label class="form-label" for="ledgerNote">内訳</label>
-            <input id="ledgerNote" class="form-input" placeholder="例: 食費 / 推し活 / カフェ" onkeydown="if(event.key==='Enter')addLedger()">
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input id="ledgerNote" class="form-input" placeholder="内訳（例: 紅茶 / グッズ）">
+            <button type="button" class="btn btn-dark btn-sm" style="white-space:nowrap;" onclick="addLedger()">+ 記録</button>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-dark" style="flex:1;" onclick="addLedger()">+ 記録を追加</button>
+          <div style="overflow-x:auto;">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>日付</th>
+                  <th>金額</th>
+                  <th>残高</th>
+                  <th>内訳</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:10px;text-align:right;">
             <button type="button" class="btn btn-outline btn-sm" onclick="exportLedgerCSV()">CSV出力</button>
           </div>
-        </div>
-
-        <div class="cream-card" style="overflow-x:auto;">
-          <table class="ledger-table">
-            <thead>
-              <tr>
-                <th>日付</th>
-                <th>金額</th>
-                <th>残高</th>
-                <th>内訳</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="ledgerBody"></tbody>
-          </table>
         </div>
       </section>
 
       <!-- 6-2. 習慣・計画管理 -->
       <section id="screen-habits" class="screen">
         <div class="habit-mode-tabs">
-          <button id="habitTabTimer" type="button" class="habit-mode-tab active" onclick="setHabitMode('timer')">習慣（タイマー）</button>
-          <button id="habitTabPlan" type="button" class="habit-mode-tab" onclick="setHabitMode('plan')">計画管理</button>
+          <button id="habitTabTimer" type="button" class="habit-mode-tab active" onclick="setHabitMode('timer')">習慣タイマー</button>
+          <button id="habitTabPlan" type="button" class="habit-mode-tab" onclick="setHabitMode('plan')">計画</button>
         </div>
 
         <div id="habitTimerView">
           <div id="habitTimerDisplay" class="habit-timer-big">0 : 00</div>
-          <div style="display:flex;gap:8px;margin-bottom:16px;">
-            <button id="habitStartBtn" type="button" class="habit-start-btn" style="margin-bottom:0;flex:1;" onclick="toggleTimer()">はじめる</button>
-            <button type="button" class="btn btn-outline" style="border-radius:22px;color:var(--card-cream);border-color:rgba(252,239,212,0.5);padding:0 18px;" onclick="resetTimer()">記録・リセット</button>
-          </div>
+          <button id="habitStartBtn" type="button" class="habit-start-btn" onclick="toggleTimer()">はじめる</button>
 
-          <div class="section-header" style="margin-top:8px;">
-            <h2 class="section-title">やってること</h2>
-            <button type="button" class="link-btn" onclick="openHabitCategoryModal()">+ 追加</button>
+          <div class="section-header" style="margin-top:4px;">
+            <h3 class="section-title">やってること</h3>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-cream btn-sm" onclick="openHabitCategoryModal()">+ 追加</button>
+              <button type="button" class="btn btn-outline btn-sm" style="color:var(--text-light);border-color:rgba(252,239,212,0.45);" onclick="resetTimer()">記録してリセット</button>
+            </div>
           </div>
           <div id="habitDoingList" class="habit-doing-list"></div>
 
-          <div style="display:flex;justify-content:center;margin:14px 0;">
-            <div id="habitDonutWrap"></div>
+          <div class="section-header" style="margin-top:14px;">
+            <h3 class="section-title">今日の内訳</h3>
           </div>
-
-          <div class="section-header" style="margin-top:6px;">
-            <h2 class="section-title">今日の内訳</h2>
+          <div style="display:flex;justify-content:center;margin:8px 0 12px;">
+            <div id="habitDonutWrap"></div>
           </div>
           <div id="habitBreakdownList"></div>
         </div>
@@ -1618,28 +1609,127 @@
         <div id="habitPlanView" style="display:none;">
           <div class="plan-goal-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong style="font-size:15px;">目標</strong>
-              <button type="button" class="btn btn-dark btn-sm" onclick="openPlanGoalModal()">編集</button>
+              <strong style="font-size:14px;color:var(--text-dark-sub);">目標</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openPlanGoalModal()">編集</button>
             </div>
-            <div id="planGoalText" style="font-size:16px;font-weight:800;">目標が未設定です</div>
+            <div id="planGoalText" style="font-size:17px;font-weight:800;">目標が未設定です</div>
           </div>
 
           <div class="cream-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+            <div class="cal-header-row">
               <button type="button" class="cal-nav-btn" aria-label="前日" onclick="changePlanDate(-1)">‹</button>
               <div style="text-align:center;">
                 <strong id="planDateLabel" style="font-size:16px;">12/21</strong>
-                <div id="planProgressLabel" style="font-size:12px;color:var(--text-dark-sub);font-weight:700;">0/0 完了</div>
+                <div id="planProgressLabel" style="font-size:11px;color:var(--text-dark-sub);font-weight:700;">0/0 完了</div>
               </div>
               <button type="button" class="cal-nav-btn" aria-label="翌日" onclick="changePlanDate(1)">›</button>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-              <button type="button" class="btn btn-dark btn-sm" onclick="openPlanTaskModal()">+ やることを追加</button>
+            <div id="planChecklist"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button type="button" class="btn btn-dark btn-sm" style="flex:1;" onclick="openPlanTaskModal()">+ やることを追加</button>
               <button id="planEditModeBtn" type="button" class="btn btn-outline btn-sm" onclick="togglePlanEditMode()">編集</button>
             </div>
-            <div id="planChecklist"></div>
           </div>
         </div>
+      </section>
+
+      <!-- 6-3. 推し活トップ -->
+      <section id="screen-oshi" class="screen">
+        <div class="section-header" style="margin-top:2px;">
+          <h2 class="section-title">推し一覧</h2>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <select id="oshiSortSelect" class="form-select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="setOshiSortMode(this.value)">
+              <option value="manual">手動順</option>
+              <option value="name_asc">名前順（昇順）</option>
+              <option value="name_desc">名前順（降順）</option>
+              <option value="created_desc">登録日（新しい順）</option>
+              <option value="created_asc">登録日（古い順）</option>
+            </select>
+            <button type="button" class="btn btn-cream btn-sm" onclick="openOshiModal()">+ 追加</button>
+          </div>
+        </div>
+        <div id="oshiListRow" class="oshi-scroll"></div>
+
+        <div class="oshi-menu-row">
+          <div class="oshi-menu-card" onclick="openGoodsScreen(null)">
+            <span>グッズ</span>
+            <span id="oshiGoodsCount" style="font-size:12px;color:var(--text-dark-sub);">0件</span>
+          </div>
+          <div class="oshi-menu-card" onclick="openEventsScreen(null)">
+            <span>イベント・記録</span>
+            <span id="oshiEventsCount" style="font-size:12px;color:var(--text-dark-sub);">0件</span>
+          </div>
+          <div class="oshi-menu-card full" onclick="openAlbumScreen(null)">
+            <span>アルバム</span>
+            <span id="oshiAlbumCount" style="font-size:12px;color:var(--text-dark-sub);">0枚の思い出</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6-4. 推し個別ページ -->
+      <section id="screen-oshi-detail" class="screen">
+        <div id="oshiDetailContent"></div>
+      </section>
+
+      <!-- 6-5. グッズ -->
+      <section id="screen-goods" class="screen">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <span id="goodsFilterLabel" style="font-size:12px;color:var(--text-light-dim);font-weight:600;">すべて表示</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <select id="goodsSortSelect" class="form-select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="setGoodsSortMode(this.value)">
+              <option value="default">登録順</option>
+              <option value="oshi">推し順</option>
+              <option value="name_asc">名前順（昇順）</option>
+              <option value="name_desc">名前順（降順）</option>
+            </select>
+            <button type="button" class="btn btn-cream btn-sm" onclick="openGoodsModal()">+ 追加</button>
+          </div>
+        </div>
+        <div class="tab-bar">
+          <button id="tabGoodsOwned" type="button" class="tab-btn active" onclick="setGoodsTab('owned')">所持済</button>
+          <button id="tabGoodsUpcoming" type="button" class="tab-btn" onclick="setGoodsTab('upcoming')">発売予定</button>
+        </div>
+        <div id="goodsList" class="item-list"></div>
+      </section>
+
+      <!-- 6-6. イベント・記録 -->
+      <section id="screen-events" class="screen">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <span id="eventsFilterLabel" style="font-size:12px;color:var(--text-light-dim);font-weight:600;">すべて表示</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <select id="eventsSortSelect" class="form-select" style="width:auto;padding:4px 8px;font-size:12px;" onchange="setEventSortMode(this.value)">
+              <option value="default">登録順</option>
+              <option value="name_asc">名前順（昇順）</option>
+              <option value="name_desc">名前順（降順）</option>
+              <option value="attend_desc">参加日（新しい順）</option>
+              <option value="attend_asc">参加日（古い順）</option>
+            </select>
+            <button type="button" class="btn btn-cream btn-sm" onclick="openEventModal()">+ 追加</button>
+          </div>
+        </div>
+        <div class="tab-bar">
+          <button id="tabEventUpcoming" type="button" class="tab-btn active" onclick="setEventTab('upcoming')">これから</button>
+          <button id="tabEventPast" type="button" class="tab-btn" onclick="setEventTab('past')">過去</button>
+        </div>
+        <div id="eventsList" class="item-list"></div>
+      </section>
+
+      <!-- 6-7. イベント詳細 -->
+      <section id="screen-event-detail" class="screen">
+        <div id="eventDetailContent"></div>
+      </section>
+
+      <!-- 6-8. アルバム（推し別） -->
+      <section id="screen-album" class="screen">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <span id="albumFilterLabel" style="font-size:12px;color:var(--text-light-dim);font-weight:600;">すべて表示</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" id="albumViewTileBtn" class="btn btn-cream btn-sm" onclick="setAlbumViewMode('tile')">タイル</button>
+            <button type="button" id="albumViewListBtn" class="btn btn-outline btn-sm" style="color:var(--text-light);border-color:rgba(252,239,212,0.5);" onclick="setAlbumViewMode('list')">リスト</button>
+            <button type="button" class="btn btn-cream btn-sm" onclick="openAlbumModal()">+ 画像を追加</button>
+          </div>
+        </div>
+        <div id="albumGrid" class="album-grid"></div>
       </section>
 
       <!-- 7. アルバム（全体） -->
@@ -1882,6 +1972,7 @@
               </label>
               <button type="button" id="customizeBgImageResetBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetBgImage()">外す</button>
             </div>
+          </div>
           </div>
         </div>
         <div class="cream-card" style="margin-bottom:12px;">
@@ -3212,6 +3303,7 @@
       if (sortSelect) sortSelect.value = appData.oshiSortMode || "manual";
 
       const row = document.getElementById("oshiListRow");
+      if (!row) return;
       const sorted = getSortedOshis();
       const isManual = (appData.oshiSortMode || "manual") === "manual";
       const cards = sorted.map((o, idx) => {
@@ -8173,66 +8265,6 @@
           </div>
         </button>`;
       }).join("");
-    }
-
-    function renderGameScreen() {
-      const scoreEl = document.getElementById("gameScoreLabel");
-      const timeEl = document.getElementById("gameTimeLabel");
-      const bestEl = document.getElementById("gameBestLabel");
-      const btnEl = document.getElementById("gameStartBtn");
-      if (scoreEl) scoreEl.textContent = `${gameScore} pt`;
-      if (timeEl) timeEl.textContent = `残り ${gameTimeLeft.toFixed(1)}s`;
-      if (bestEl) bestEl.textContent = `ベスト: ${getGameBestScore()} pt`;
-      if (btnEl) btnEl.textContent = gameRunning ? "プレイ中..." : "スタート";
-      moveGameTargetRandom();
-    }
-
-    function moveGameTargetRandom() {
-      const arena = document.getElementById("gameArena");
-      const target = document.getElementById("gameTarget");
-      if (!arena || !target) return;
-      const maxX = Math.max(24, arena.clientWidth - 68);
-      const maxY = Math.max(24, arena.clientHeight - 68);
-      const x = Math.floor(Math.random() * maxX) + 12;
-      const y = Math.floor(Math.random() * maxY) + 12;
-      target.style.left = `${x}px`;
-      target.style.top = `${y}px`;
-      target.style.transform = "none";
-    }
-
-    function startMiniGame() {
-      if (gameTimerId) clearInterval(gameTimerId);
-      gameScore = 0;
-      gameTimeLeft = 20;
-      gameRunning = true;
-      renderGameScreen();
-
-      gameTimerId = setInterval(() => {
-        gameTimeLeft = Math.max(0, gameTimeLeft - 0.1);
-        const timeEl = document.getElementById("gameTimeLabel");
-        if (timeEl) timeEl.textContent = `残り ${gameTimeLeft.toFixed(1)}s`;
-        if (gameTimeLeft <= 0) {
-          clearInterval(gameTimerId);
-          gameTimerId = null;
-          gameRunning = false;
-          const s = ensureSettingsData();
-          const prevBest = Number(s.gameBestScore || 0);
-          if (gameScore > prevBest) {
-            s.gameBestScore = gameScore;
-            saveData();
-          }
-          renderGameScreen();
-          showToast(`終了！スコア: ${gameScore} pt`);
-        }
-      }, 100);
-    }
-
-    function hitGameTarget() {
-      if (!gameRunning) return;
-      gameScore += 10;
-      const scoreEl = document.getElementById("gameScoreLabel");
-      if (scoreEl) scoreEl.textContent = `${gameScore} pt`;
-      moveGameTargetRandom();
     }
 
     renderHome();
