@@ -1551,7 +1551,7 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
             <input id="ledgerDate" type="date" class="form-input">
-            <input id="ledgerAmount" type="number" min="0" class="form-input" placeholder="金額（円）">
+            <input id="ledgerAmount" type="number" class="form-input" placeholder="金額（例: 1000 / -500）">
           </div>
           <div style="display:flex;gap:8px;margin-bottom:10px;">
             <input id="ledgerNote" class="form-input" placeholder="内訳（例: 紅茶 / グッズ）">
@@ -4091,9 +4091,9 @@
     }
 
     function recalculateLedgerBalances() {
-      let balance = 30000;
+      let balance = 0;
       (appData.ledger || []).forEach(item => {
-        balance = Math.max(0, balance - Number(item.amount || 0));
+        balance += Number(item.amount || 0);
         item.balance = balance;
       });
     }
