@@ -2653,14 +2653,15 @@
       const ref = getReferenceToday();
       const monthPrefix = `${ref.year}-${pad2(ref.month)}`;
 
-      // 家計簿（今月：1日〜月末／年間：1月1日〜今日、なければあるデータのみ累計）
+      // 家計簿（マイナス値＝支出のみを正の値として合計）
       const ledgerAll = Array.isArray(appData.ledger) ? appData.ledger : [];
+      const sumExpenses = (list) => list
+        .filter(r => Number(r.amount || 0) < 0)
+        .reduce((acc, r) => acc + Math.abs(Number(r.amount || 0)), 0);
       const monthLedger = ledgerAll.filter(r => isInMonth(r.date, ref.year, ref.month));
       const yearLedger = ledgerAll.filter(r => isInYearToDate(r.date, ref.year, ref.dateStr));
-      const monthExp = (monthLedger.length ? monthLedger : ledgerAll)
-        .reduce((acc, r) => acc + Number(r.amount || 0), 0);
-      const yearExp = (yearLedger.length ? yearLedger : ledgerAll)
-        .reduce((acc, r) => acc + Number(r.amount || 0), 0);
+      const monthExp = sumExpenses(monthLedger.length ? monthLedger : ledgerAll);
+      const yearExp = sumExpenses(yearLedger.length ? yearLedger : ledgerAll);
 
       // 習慣時間（日付別ログがあれば参照、なければカテゴリ累計を使用）
       const h = ensureHabitsData();
@@ -2739,19 +2740,21 @@
         const scopedLedger = isYear
           ? ledgerAll.filter(r => isInYearToDate(r.date, ref.year, ref.dateStr))
           : ledgerAll;
-        const targetLedger = scopedLedger.length ? scopedLedger : ledgerAll;
+        const targetLedger = (scopedLedger.length ? scopedLedger : ledgerAll)
+          .filter(r => Number(r.amount || 0) < 0);
         const teaAmt = targetLedger
           .filter(r => (r.note || "").includes("紅茶"))
-          .reduce((s, r) => s + Number(r.amount || 0), 0);
-        const totalExp = targetLedger.reduce((s, r) => s + Number(r.amount || 0), 0);
+          .reduce((s, r) => s + Math.abs(Number(r.amount || 0)), 0);
+        const totalExp = targetLedger.reduce((s, r) => s + Math.abs(Number(r.amount || 0)), 0);
         const oshiAmt = Math.max(0, totalExp - teaAmt);
         const teaPct = totalExp > 0 ? Math.round((teaAmt / totalExp) * 100) : 0;
         const oshiPct = totalExp > 0 ? 100 - teaPct : 0;
-        const prevYearLedger = ledgerAll.filter(r => typeof r.date === "string" && r.date.startsWith(`${prevYear}-`));
+        const prevYearLedger = ledgerAll
+          .filter(r => typeof r.date === "string" && r.date.startsWith(`${prevYear}-`) && Number(r.amount || 0) < 0);
         const prevTeaAmt = prevYearLedger
           .filter(r => (r.note || "").includes("紅茶"))
-          .reduce((s, r) => s + Number(r.amount || 0), 0);
-        const prevTotalExp = prevYearLedger.reduce((s, r) => s + Number(r.amount || 0), 0);
+          .reduce((s, r) => s + Math.abs(Number(r.amount || 0)), 0);
+        const prevTotalExp = prevYearLedger.reduce((s, r) => s + Math.abs(Number(r.amount || 0)), 0);
         const prevOshiAmt = Math.max(0, prevTotalExp - prevTeaAmt);
 
         wrap.innerHTML = `
