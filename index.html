@@ -2731,9 +2731,10 @@
       const isYear = statsDetailPeriod === "year";
       const ref = getReferenceToday();
       const prevYear = ref.year - 1;
-      const comparePrevLabel = isYear ? `${prevYear}年` : "11月";
-      const compareCurrLabel = isYear ? `${ref.year}年` : "12月";
-
+      const prevMonthYear = ref.month === 1 ? ref.year - 1 : ref.year;
+      const prevMonth = ref.month === 1 ? 12 : ref.month - 1;
+      const comparePrevLabel = isYear ? `${prevYear}年` : `${prevMonth}月`;
+      const compareCurrLabel = isYear ? `${ref.year}年` : `${ref.month}月`;
       if (statsDetailType === "expense") {
         document.getElementById("headerTitle").textContent = "支出の詳細";
         const ledgerAll = Array.isArray(appData.ledger) ? appData.ledger : [];
@@ -2836,11 +2837,19 @@
       document.getElementById("headerTitle").textContent = "総習慣時間";
       const h = ensureHabitsData();
       const logs = Array.isArray(h.logs) ? h.logs : [];
+      const monthLogs = logs.filter(l => isInMonth(l.date, ref.year, ref.month));
+      const prevMonthLogs = logs.filter(l => isInMonth(l.date, prevMonthYear, prevMonth));
       const yearLogs = logs.filter(l => isInYearToDate(l.date, ref.year, ref.dateStr));
       const prevYearLogs = logs.filter(l => typeof l.date === "string" && l.date.startsWith(`${prevYear}-`));
       const catMinutes = h.categories.map(c => {
         if (isYear && yearLogs.length) {
           const sum = yearLogs
+            .filter(l => l.categoryId === c.id)
+            .reduce((s, l) => s + Number(l.minutes || 0), 0);
+          return { ...c, minutes: sum };
+        }
+        if (!isYear && monthLogs.length) {
+          const sum = monthLogs
             .filter(l => l.categoryId === c.id)
             .reduce((s, l) => s + Number(l.minutes || 0), 0);
           return { ...c, minutes: sum };
@@ -2851,7 +2860,7 @@
       const totalH = (totalMin / 60).toFixed(1).replace(/\.0$/, "") + "h";
 
       wrap.innerHTML = `
-        <div class="stats-period-title" style="margin-top:2px;">総習慣時間${isYear ? `（${ref.year}年）` : ""}</div>
+        <div class="stats-period-title" style="margin-top:2px;">総習慣時間${isYear ? `（${ref.year}年）` : `（${ref.month}月）`}</div>
         <div style="display:flex;justify-content:center;margin:10px 0 16px;">
           ${buildDonutSvg(catMinutes.map(c => ({ value: Number(c.minutes || 0), color: c.color })), totalH)}
         </div>
@@ -2874,10 +2883,11 @@
           <thead><tr><th></th><th>${escapeHtml(comparePrevLabel)}</th><th>${escapeHtml(compareCurrLabel)}</th></tr></thead>
           <tbody>
             ${catMinutes.map(c => {
-              const prevMin = prevYearLogs
+              const targetPrevLogs = isYear ? prevYearLogs : prevMonthLogs;
+              const prevMin = targetPrevLogs
                 .filter(l => l.categoryId === c.id)
                 .reduce((s, l) => s + Number(l.minutes || 0), 0);
-              const prevText = isYear && prevYearLogs.length ? `${(prevMin / 60).toFixed(1)}h` : "〇〇";
+              const prevText = targetPrevLogs.length ? `${(prevMin / 60).toFixed(1)}h` : "〇〇";
               return `
               <tr>
                 <td>${escapeHtml(c.name)}</td>
